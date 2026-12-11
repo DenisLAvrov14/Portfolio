@@ -1,0 +1,60 @@
+---
+/** Shows a project's cover screenshot, or its placeholder artwork until one exists. */
+import { Image } from 'astro:assets';
+import ProjectVisual from './ProjectVisual.astro';
+import type { Project } from '@/lib/projects';
+
+interface Props {
+  project: Project;
+  class?: string;
+  transitionName?: string;
+  sizes?: string;
+  eager?: boolean;
+  seed?: string;
+  label?: boolean;
+}
+
+const { project, class: className = '', transitionName, sizes = '100vw', eager = false, seed, label } = Astro.props;
+const { cover, coverAlt, coverFit, title, visual } = project.data;
+---
+
+{
+  cover && coverFit === 'contain' ? (
+    <div
+      class:list={['relative flex items-center justify-center overflow-hidden bg-ink', className]}
+      style={transitionName ? `view-transition-name:${transitionName}` : undefined}
+    >
+      <div class="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgb(157_140_255/0.22)_1px,transparent_1px)] [background-size:22px_22px]" />
+      <Image
+        src={cover}
+        alt={coverAlt ?? `${title} — interface`}
+        class="relative h-[86%] w-auto rounded-[1.25rem] object-contain shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] ring-1 ring-white/10"
+        widths={[400, 800]}
+        sizes="(min-width: 64rem) 30vw, 60vw"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        format="avif"
+      />
+    </div>
+  ) : cover ? (
+    <Image
+      src={cover}
+      alt={coverAlt ?? `${title} — interface`}
+      class:list={['object-cover object-top', className]}
+      style={transitionName ? `view-transition-name:${transitionName}` : undefined}
+      widths={[640, 960, 1280, 1920, 2560]}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      format="avif"
+    />
+  ) : (
+    <ProjectVisual
+      variant={visual}
+      seed={seed ?? project.data.slug}
+      class={className}
+      transitionName={transitionName}
+      label={label}
+    />
+  )
+}

@@ -1,0 +1,93 @@
+---
+/** Compact editorial list of projects with a cursor-following preview on hover. */
+import { ArrowUpRight } from '@lucide/astro';
+import ProjectMedia from '@/components/ui/ProjectMedia.astro';
+import StatusBadge from '@/components/ui/StatusBadge.astro';
+import { getLocale, useT } from '@/i18n';
+import { projectUrl, type Project } from '@/lib/projects';
+
+interface Props {
+  projects: Project[];
+  startIndex?: number;
+}
+
+const { projects, startIndex = 0 } = Astro.props;
+const locale = getLocale(Astro);
+const t = useT(locale);
+---
+
+<ul class="border-t border-ink" data-project-index>
+  {
+    projects.map((p, i) => (
+      <li class="index-row group relative border-b border-rule" data-reveal style={`--reveal-i:${i}`}>
+        <a href={projectUrl(p)} class="relative z-10 grid-12 items-baseline gap-y-2 py-6 transition-[color,padding] duration-500 ease-out-expo group-hover:text-paper md:py-8 lg:group-hover:px-5">
+          <span class="t-meta col-span-1 text-signal-text group-hover:text-signal-soft">{String(startIndex + i + 1).padStart(2, '0')}</span>
+          <span class="t-h3 col-span-3 transition-transform duration-500 ease-out-expo group-hover:translate-x-2 md:col-span-3 lg:col-span-4">
+            {p.data.title}
+            <ArrowUpRight size={22} stroke-width={1.5} class="ml-1 inline-block align-top opacity-0 transition-opacity group-hover:opacity-100" />
+          </span>
+          <span class="t-meta col-span-3 col-start-2 text-graphite group-hover:text-mute md:col-span-2 md:col-start-auto lg:col-span-3">{p.data.category}</span>
+          <span class="t-meta hidden text-graphite group-hover:text-mute lg:col-span-2 lg:block">{p.data.type ? t.project.types[p.data.type] : '—'}</span>
+          <span class="col-span-3 col-start-2 md:col-span-6 md:col-start-2 lg:col-span-1 lg:col-start-auto">
+            {p.data.status && <StatusBadge status={p.data.status} />}
+          </span>
+          <span class="t-meta hidden text-right text-graphite group-hover:text-mute lg:col-span-1 lg:block">{p.data.year ?? '—'}</span>
+        </a>
+        <div class="index-preview pointer-events-none fixed top-0 left-0 z-40 hidden w-[22rem] opacity-0" aria-hidden="true">
+          <ProjectMedia project={p} class="aspect-[4/3] w-full" sizes="22rem" label={false} />
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .index-row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform 0.55s var(--ease-out-expo);
+  }
+
+  .index-row:hover::before {
+    transform: scaleY(1);
+    transform-origin: 50% 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (width >= 64rem) {
+    .index-preview {
+      display: block;
+      transform: translate3d(calc(var(--px, -999px) + 2rem), calc(var(--py, -999px) - 50%), 0) scale(0.92);
+      transition:
+        opacity 0.3s var(--ease-out-expo),
+        transform 0.5s var(--ease-out-expo);
+    }
+
+    li:hover > .index-preview {
+      opacity: 1;
+      transform: translate3d(calc(var(--px, -999px) + 2rem), calc(var(--py, -999px) - 50%), 0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .index-preview {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-project-index]').forEach((list) => {
+    list.addEventListener(
+      'pointermove',
+      (e) => {
+        list.style.setProperty('--px', `${e.clientX}px`);
+        list.style.setProperty('--py', `${e.clientY}px`);
+      },
+      { passive: true },
+    );
+  });
+</script>

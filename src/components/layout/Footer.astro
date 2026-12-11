@@ -1,0 +1,111 @@
+---
+import { site } from '@/data/site';
+import { getNavigation } from '@/data/navigation';
+import { contacts, profiles } from '@/data/contacts';
+import { getLocale, localePath, locales, switchLocalePath, useT } from '@/i18n';
+import LensText from '@/components/ui/LensText.astro';
+
+const locale = getLocale(Astro);
+const t = useT(locale);
+const navigation = getNavigation(locale);
+const year = new Date().getFullYear();
+const years = year > site.since ? `${site.since}–${year}` : `${year}`;
+---
+
+<footer class="overflow-clip bg-ink text-paper">
+  <div class="wrap pt-20 pb-8 md:pt-28">
+    <div class="grid-12 gap-y-12 border-t border-rule-dark pt-8">
+      <div class="col-span-4 md:col-span-2 lg:col-span-3">
+        <p class="t-meta mb-5 text-mute">{t.footer.navigation}</p>
+        <ul class="space-y-2">
+          {navigation.map((item) => (
+            <li><a href={item.href} class="link-underline">{item.label}</a></li>
+          ))}
+          <li><a href={localePath(locale, '/work/')} class="link-underline">{t.work.all}</a></li>
+        </ul>
+      </div>
+      <div class="col-span-2 md:col-span-2 lg:col-span-3">
+        <p class="t-meta mb-5 text-mute">{t.footer.profiles}</p>
+        <ul class="space-y-2">
+          {profiles.map((p) => (
+            <li>
+              <a href={p.url} target="_blank" rel="noopener noreferrer" class="link-underline">{p.label} ↗</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="col-span-2 md:col-span-2 lg:col-span-4">
+        <p class="t-meta mb-5 text-mute">{t.footer.contact}</p>
+        <ul class="space-y-2">
+          <li><a href={`mailto:${contacts.email}`} class="link-underline">{t.contact.actions.email.title}</a></li>
+          <li>
+            <a href={contacts.telegram.url} target="_blank" rel="noopener noreferrer" class="link-underline">
+              {t.contact.actions.telegram.title}
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="col-span-4 md:col-span-6 lg:col-span-2 lg:text-right">
+        <a href="#top" class="t-meta inline-flex min-h-11 items-center gap-2 text-mute transition-colors hover:text-paper">
+          {t.footer.backToTop} ↑
+        </a>
+      </div>
+    </div>
+
+    <LensText
+      decorative
+      tone="dark"
+      rootClass="wordmark-box mt-20 md:mt-28"
+      class="wordmark font-semibold leading-[0.8] tracking-[-0.055em] whitespace-nowrap select-none"
+      lines={[{ text: site.name }]}
+      suffix="."
+    />
+
+    <div class="t-meta mt-8 flex flex-col justify-between gap-2 text-mute md:flex-row">
+      <p>© {years} {site.name}. {t.footer.rights}</p>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <a href={localePath(locale, '/privacy/')} class="link-underline hover:text-paper">{t.footer.privacy}</a>
+        <p>{t.site.city}, {t.site.country}</p>
+        <nav aria-label={t.nav.language}>
+          <ul class="flex gap-1">
+            {
+              locales.map((l) => {
+                const d = useT(l);
+                return (
+                  <li>
+                    <a
+                      href={switchLocalePath(Astro.url.pathname, l)}
+                      hreflang={l}
+                      lang={l}
+                      data-lang-switch={l}
+                      aria-current={l === locale ? 'true' : undefined}
+                      class:list={[
+                        'inline-flex min-h-8 items-center border px-2 transition-colors',
+                        l === locale ? 'border-paper/40 text-paper' : 'border-transparent hover:text-paper',
+                      ]}
+                    >
+                      <span class="sr-only">{d.meta.name}</span>
+                      <span aria-hidden="true">{d.meta.short}</span>
+                    </a>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  /* Size the name to its container, not the viewport: "Denis Nesterov." is
+     ~6.71em wide, so 14.6cqi always fits with a little air on the right. */
+  footer :global(.wordmark-box) {
+    container-type: inline-size;
+  }
+
+  footer :global(.wordmark) {
+    font-size: 14.6cqi;
+  }
+</style>

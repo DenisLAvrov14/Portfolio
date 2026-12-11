@@ -1,0 +1,44 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import ProjectMedia from '@/components/ui/ProjectMedia.astro';
+import { getLocale, useT } from '@/i18n';
+import { mediaAspect, projectUrl, type Project } from '@/lib/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const locale = getLocale(Astro);
+const t = useT(locale);
+// Real screenshots keep their own proportions, so wide ones are never cropped at the sides.
+const aspect = mediaAspect(project, 'aspect-[16/10]');
+const framed = project.data.cover && project.data.coverFit === 'cover';
+---
+
+<a href={projectUrl(project)} class="group grid-12 items-end gap-y-8 border-t border-ink pt-6">
+  <div class="col-span-4 md:col-span-3 lg:col-span-6">
+    <p class="t-meta text-graphite">{t.project.next}</p>
+    <p class="t-h2 mt-6">
+      <span class="link-underline">{project.data.title}</span>
+      <ArrowRight
+        size={40}
+        stroke-width={1.25}
+        class="ml-2 inline-block align-middle transition-transform duration-500 group-hover:translate-x-2"
+      />
+    </p>
+    <p class="t-meta mt-4 text-graphite">{project.data.category}</p>
+  </div>
+  <div
+    class:list={['parallax relative col-span-4 self-center overflow-hidden md:col-span-3 lg:col-span-5 lg:col-start-8', framed && 'border border-rule']}
+    style={aspect.style}
+    data-cursor-label={t.project.next}
+  >
+    <ProjectMedia
+      project={project}
+      class={`w-full ${aspect.class}`}
+      sizes="(min-width: 64rem) 40vw, 100vw"
+      label={false}
+    />
+  </div>
+</a>

@@ -1,0 +1,46 @@
+---
+/** Editorial ticker of service areas between the hero and the work. Decorative. */
+import { services } from '@/data/services';
+import { getLocale } from '@/i18n';
+
+const items = services[getLocale(Astro)].map((s) => s.title);
+---
+
+<div class="marquee overflow-hidden border-y border-ink py-5 md:py-7" aria-hidden="true">
+  <div class="marquee-track flex w-max">
+    {
+      [0, 1].map(() => (
+        <ul class="flex shrink-0 items-center">
+          {items.map((item) => (
+            <li class="flex items-center text-[clamp(1.75rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.04em] whitespace-nowrap">
+              <span class="px-6 md:px-10">{item}</span>
+              <span class="size-3 shrink-0 bg-signal md:size-4" />
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee-track {
+    animation: marquee 48s linear infinite;
+  }
+
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+  }
+</style>

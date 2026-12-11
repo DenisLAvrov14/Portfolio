@@ -1,0 +1,34 @@
+---
+title: Vzakone
+slug: vzakone
+summary: Russian Criminal Culture — an editorial website about the history, legends and traditions of Russia's criminal world, built with Next.js on top of a Directus headless CMS.
+category: Web Development / CMS
+type: client
+status: live
+year: '2025'
+order: 3
+featured: secondary
+visual: editorial
+cover: ../../../assets/projects/vzakone/home.png
+coverAlt: Vzakone home page — Russian Criminal Culture, with search and illustrated hero
+gallery:
+  - src: ../../../assets/projects/vzakone/articles.png
+    alt: Vzakone sections and featured articles with illustrated covers
+    caption: Sections and featured articles
+stack: [nextjs, directus, postgresql, meilisearch, docker, react, typescript, tailwind, framer-motion, nginx, caddy]
+links:
+  live: https://vzakone.com
+seo:
+  description: Vzakone — an editorial website built with Next.js and Directus CMS, with Meilisearch search and a Docker, Nginx and Caddy setup. Case study by Denis Nesterov.
+---
+
+## Overview
+
+Vzakone (Russian Criminal Culture) is an editorial website about the history, legends and traditions of Russia's criminal world — with sections on traditions, tattoos, gangs and legends, article search and illustrated stories.
+
+## How it works
+
+- **Content** — editors write and publish in **Directus**, a headless CMS backed by **PostgreSQL**
+- **Website** — a **Next.js** front end in TypeScript and Tailwind CSS reads the content through the Directus API
+- **Search** — articles are indexed in **Meilisearch** for instant, typo-tolerant search
+- **Infrastructure** — every service runs in **Docker**, with **Caddy** and **Nginx** in front as web server and reverse proxy

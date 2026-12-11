@@ -1,0 +1,41 @@
+---
+title: Standup Calendar
+slug: standup-calendar
+summary: A Telegram Mini App and bot for the stand-up scene — comics find gigs and keep a calendar, organizers build line-ups and collect confirmations, hosts always see the current running order.
+category: Product Development / Telegram Mini App
+type: client
+status: in-development
+year: '2026'
+order: 4
+visual: calendar
+cover: ../../../assets/projects/standup-calendar/calendar-mobile.png
+coverAlt: Standup Calendar mobile app — personal calendar with comic, organizer and host modes
+coverFit: contain
+stack:
+  [react, fastify, postgresql, telegram-miniapps, grammy, vite, typescript, tanstack-query, react-router, dnd-kit, nodejs, zod, bullmq, drizzle-orm, redis, minio, telegram-api, google-calendar, ical, docker, caddy, nginx, vitest]
+building:
+  focus: Venues, invitations and day-of confirmations for events.
+  updated: 2026-12-07
+seo:
+  description: Standup Calendar — a Telegram Mini App and bot for stand-up comedians, organizers and hosts. Case study by Denis Nesterov.
+---
+
+## Overview
+
+Standup Calendar takes the routine out of the stand-up scene. It lives inside Telegram: a Mini App for the screens and a bot for everything that should reach you as a message.
+
+The core is one complete event cycle: an organizer creates a show → recruits comics through applications, a link or invitations → approves the line-up and running order → on the day, the bot collects confirmations → the organizer and host see who is definitely coming and can pull a replacement from the reserve.
+
+## Features
+
+- **Three roles** — separate modes for comics, organizers and hosts; one person can have several
+- **My calendar** — a personal schedule with month and feed views, exportable to Google Calendar and iCal
+- **Line-ups** — drag-and-drop running order, invitations and a summary of who accepted or declined
+- **Venues** — venue owners decide who can schedule events at their place
+- **Announcements** — events published to Telegram groups and channels by the bot
+
+## Technical decisions
+
+- **Pure domain logic.** Statuses, schedule conflicts, permissions and notification timing live in a separate package without I/O, fully covered by unit tests.
+- **Queues for messages.** A worker sends notifications through BullMQ with throttling, so a busy evening never hits Telegram's rate limits.
+- **One stack, one command.** API, bot, worker and Mini App are a TypeScript monorepo; production runs from a single Docker Compose file with Caddy in front.

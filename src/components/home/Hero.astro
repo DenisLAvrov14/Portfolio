@@ -1,0 +1,125 @@
+---
+import { ArrowDown, ArrowRight } from '@lucide/astro';
+import HeroField from './HeroField.astro';
+import Scramble from '@/components/ui/Scramble.astro';
+import LensText from '@/components/ui/LensText.astro';
+import { site } from '@/data/site';
+import { contacts, profiles } from '@/data/contacts';
+import { getLocale, useT } from '@/i18n';
+
+const locale = getLocale(Astro);
+const t = useT(locale);
+---
+
+<section class="relative overflow-clip" aria-labelledby="hero-title">
+  <HeroField />
+
+  <div class="wrap relative flex min-h-[100svh] flex-col pt-24 pb-8 md:pt-28">
+    <div class="t-meta grid-12 gap-y-2 text-graphite hero-line">
+      <p class="col-span-4 md:col-span-3 lg:col-span-4"><Scramble text={t.site.role} /></p>
+      <p class="col-span-2 md:col-span-2 lg:col-span-3 lg:col-start-7">
+        <Scramble text={`${t.site.city}, ${t.site.country}`} />
+      </p>
+      <p class="col-span-2 text-right md:col-span-1 lg:col-span-2 lg:col-start-11">
+        <span class="sr-only">{t.hero.localTime}: </span>
+        <span class="mr-1.5 inline-block size-1.5 translate-y-[-1px] bg-signal align-middle clock-dot" aria-hidden="true"></span>
+        <time data-clock data-tz={site.location.timeZone} class="tabular-nums">--:--:--</time>
+        <span class="ml-1">GMT+4</span>
+      </p>
+    </div>
+
+    <LensText
+      as="h1"
+      id="hero-title"
+      class="t-display"
+      rootClass="my-auto pt-16 pb-12"
+      label={`${t.hero.greeting} ${t.hero.title}`}
+      lines={[{ text: t.hero.greeting, muted: true }, ...t.hero.titleLines.map((text) => ({ text }))]}
+      animate
+    />
+
+    <div class="grid-12 items-end gap-y-8 border-t border-rule pt-6 hero-line" style="--i:4">
+      <p class="t-lead col-span-4 md:col-span-4 lg:col-span-6">{t.hero.intro}</p>
+      <div class="col-span-4 flex flex-col gap-4 sm:flex-row md:col-span-6 lg:col-span-5 lg:col-start-8 lg:justify-end">
+        <a href="#work" class="group btn btn-ink magnetic" data-magnetic="0.25">
+          {t.hero.ctaWork}
+          <ArrowDown size={18} stroke-width={1.5} class="group-hover:translate-y-0.5" />
+        </a>
+        <a href="#contact" class="group btn btn-outline magnetic" data-magnetic="0.25">
+          {t.hero.ctaTalk}
+          <ArrowRight size={18} stroke-width={1.5} class="group-hover:translate-x-1" />
+        </a>
+      </div>
+    </div>
+
+    <div class="t-meta mt-8 flex items-center justify-between gap-6 text-graphite hero-line" style="--i:5">
+      <ul class="flex flex-wrap gap-x-5 gap-y-2">
+        <li>
+          <a href={`mailto:${contacts.email}`} class="link-underline hover:text-ink">
+            <Scramble text="Email" hover /> ↗
+          </a>
+        </li>
+        {
+          profiles.map((p) => (
+            <li>
+              <a href={p.url} target="_blank" rel="noopener noreferrer" class="link-underline hover:text-ink">
+                <Scramble text={p.label} hover /> ↗
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="#work" class="group hidden items-center gap-3 hover:text-ink md:inline-flex">
+        (01) {t.hero.scroll}
+        <span class="scroll-cue relative block h-6 w-px overflow-hidden bg-rule" aria-hidden="true"></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .clock-dot {
+      animation: blink 2s steps(2, jump-none) infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0.2;
+      }
+    }
+
+    .scroll-cue::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--color-ink);
+      animation: cue 1.8s var(--ease-out-expo) infinite;
+    }
+
+    @keyframes cue {
+      from {
+        transform: translateY(-100%);
+      }
+      to {
+        transform: translateY(100%);
+      }
+    }
+  }
+</style>
+
+<script>
+  // Local time in Tbilisi.
+  const clock = document.querySelector<HTMLTimeElement>('[data-clock]');
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      timeZone: clock.dataset.tz,
+    });
+    const tick = () => (clock.textContent = fmt.format(new Date()));
+    tick();
+    setInterval(tick, 1000);
+  }
+</script>

@@ -1,0 +1,24 @@
+---
+import { getLocale, useT } from '@/i18n';
+import type { Project } from '@/lib/projects';
+
+interface Props {
+  status: NonNullable<Project['data']['status']>;
+  class?: string;
+}
+
+const { status, class: className = '' } = Astro.props;
+const locale = getLocale(Astro);
+const t = useT(locale);
+const active = status === 'live' || status === 'in-development' || status === 'maintenance';
+---
+
+<span class:list={['t-meta inline-flex items-center gap-2 whitespace-nowrap', className]}>
+  <span class="relative inline-flex size-2" aria-hidden="true">
+    {active && status === 'in-development' && (
+      <span class="absolute inset-0 animate-ping rounded-full bg-signal opacity-60 motion-reduce:hidden" />
+    )}
+    <span class:list={['relative inline-flex size-2 rounded-full', active ? 'bg-signal' : 'bg-graphite']} />
+  </span>
+  {t.project.statuses[status]}
+</span>

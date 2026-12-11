@@ -1,0 +1,43 @@
+---
+/**
+ * First-visit language detection for a static site (no server needed).
+ *
+ * - A visitor whose browser prefers Russian and lands on an English page is
+ *   sent to the Russian version of the same page.
+ * - A choice made with the footer switcher is remembered and always wins.
+ * - Russian pages never auto-redirect to English without an explicit choice,
+ *   so search engines (which crawl in English) still index both versions.
+ */
+---
+
+<script is:inline>
+  (function () {
+    try {
+      const KEY = 'lang';
+      const html = document.documentElement;
+      const current = html.lang;
+      const saved = localStorage.getItem(KEY);
+
+      document.addEventListener('click', function (e) {
+        const a = e.target.closest && e.target.closest('[data-lang-switch]');
+        if (a) localStorage.setItem(KEY, a.getAttribute('data-lang-switch'));
+      });
+
+      if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return;
+
+      let target = saved;
+      if (!target && current === 'en') {
+        const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+        if (/^ru\b/i.test(String(langs[0]))) target = 'ru';
+      }
+      if (!target || target === current) return;
+
+      const link = document.querySelector('link[rel="alternate"][hreflang="' + target + '"]');
+      if (!link) return;
+      const url = new URL(link.href, location.href);
+      if (url.pathname !== location.pathname) location.replace(url.pathname + location.search + location.hash);
+    } catch {
+      /* storage blocked: stay on the current page */
+    }
+  })();
+</script>

@@ -1,0 +1,44 @@
+---
+title: Trading Bot
+slug: trading-automation
+summary: An automated trading bot that runs unattended on a server — it processes live market data, makes decisions within strict risk limits and reports every trade to Telegram.
+category: FinTech / Automation
+type: client
+status: in-development
+year: '2026'
+order: 5
+visual: pipeline
+stack: [nodejs, typescript, websockets, postgresql, telegram-api, binance-api, podman]
+contributions:
+  - Market data processing
+  - Signal detection on live data
+  - Backtesting
+  - Decision engine and risk limits
+  - Trade execution and journaling
+  - Telegram reporting and incident handling
+building:
+  focus: Reliability, monitoring and reporting.
+  updated: 2026-12-10
+confidential: Trading rules, parameters and financial results are intentionally not disclosed.
+seo:
+  description: A server-side trading bot — real-time market data, automated decisions, risk limits and Telegram reporting. Engineering overview by Denis Nesterov.
+---
+
+## Overview
+
+A bot has no interface to screenshot — its work is a sequence of decisions made on a server, around the clock. The diagram above shows that sequence: from an exchange stream to a trade written to the database and a message in Telegram.
+
+## How it works
+
+- **Market data** — live exchange streams over WebSockets, turned into candles and volume
+- **Engine** — processes the data in real time and detects signals
+- **Decision** — each signal is checked against the bot's rules and filters
+- **Risk** — position size, exposure and the number of open positions are capped before anything happens
+- **Execution** — positions are opened, managed and closed automatically
+- **Reporting** — every trade lands in PostgreSQL and arrives as a Telegram message
+
+## Engineering decisions
+
+- **Built to run unattended.** After a crash or a network failure the bot reconciles its state with the exchange, picks up any orders that were filled in the meantime and protects them. A failed cycle is simply retried.
+- **Risk comes first.** Every open position is protected on the exchange side. If protection fails or a position changes outside the bot, new entries are frozen until a person has looked at it.
+- **Everything is visible.** Every decision and trade is recorded, and incidents arrive in Telegram with a clear description of what happened.

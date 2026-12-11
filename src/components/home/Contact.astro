@@ -1,0 +1,211 @@
+---
+import { ArrowRight, ArrowUpRight, Check, Copy } from '@lucide/astro';
+import { contacts, inquiries as inquiriesData, mailto } from '@/data/contacts';
+import GridLines from '@/components/ui/GridLines.astro';
+import ContactForm from './ContactForm.astro';
+import Scramble from '@/components/ui/Scramble.astro';
+import SplitWords from '@/components/ui/SplitWords.astro';
+import { getLocale, useT } from '@/i18n';
+
+const locale = getLocale(Astro);
+const t = useT(locale);
+const inquiries = inquiriesData[locale];
+// Rows show what happens on click, not raw handles: the handles differ from the
+// display name, and the action is what a visitor is looking for.
+const channels = [
+  { id: 'email', label: 'Email', url: mailto(), external: false },
+  { id: 'telegram', label: 'Telegram', url: contacts.telegram.url, external: true },
+  { id: 'linkedin', label: 'LinkedIn', url: contacts.linkedin.url, external: true },
+  { id: 'github', label: 'GitHub', url: contacts.github.url, external: true },
+] as const;
+---
+
+<section id="contact" class="relative scroll-mt-16 bg-ink text-paper" aria-labelledby="contact-title">
+  <GridLines dark />
+  <div class="wrap relative pt-24 md:pt-32">
+    <div class="t-meta flex items-baseline justify-between border-t border-rule-dark pt-4 text-mute">
+      <span><Scramble text="(06)" class="text-signal-soft" /><Scramble text={t.contact.label} class="ml-3" /></span>
+    </div>
+
+    <h2 id="contact-title" class="t-display mt-10 max-w-[14ch] md:mt-14" data-reveal="words">
+      <SplitWords text={t.contact.title} />
+    </h2>
+    <p class="t-lead mt-8 max-w-[46ch] text-mute" data-reveal>{t.contact.lead}</p>
+
+    <ul class="mt-16 grid gap-px border border-rule-dark bg-rule-dark md:mt-20 md:grid-cols-2">
+      {
+        inquiries.map((q, i) => (
+          <li id={`inquiry-${q.id}`} class="bg-ink" data-reveal style={`--reveal-i:${i}`}>
+            <a
+              href={mailto(q.subject, q.body)}
+              data-inquiry={q.id}
+              class="inquiry group relative flex h-full min-h-60 flex-col overflow-hidden p-6 transition-colors target:bg-ink-2 md:p-8"
+            >
+              <span class="relative t-meta text-signal-soft transition-colors group-hover:text-paper">{String(i + 1).padStart(2, '0')}</span>
+              <span class="relative t-h3 mt-8">{q.title}</span>
+              <span class="relative mt-3 max-w-[40ch] text-mute transition-colors group-hover:text-paper/80">{q.description}</span>
+              <span class="relative t-meta mt-auto flex items-center gap-2 pt-8">
+                {t.contact.write}
+                <ArrowRight size={16} stroke-width={1.5} class="transition-transform duration-500 group-hover:translate-x-1" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <ContactForm />
+
+    <div class="mt-20 md:mt-28">
+      <p class="t-meta mb-6 text-mute">{t.contact.channels}</p>
+      <ul class="border-t border-paper/80">
+        {
+          channels.map((c) => (
+            <li class="channel relative border-b border-rule-dark">
+              <a
+                href={c.url}
+                {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                class="group grid-12 items-center gap-y-1 py-6 md:py-7"
+              >
+                <span class="t-meta col-span-4 text-mute md:col-span-1 lg:col-span-2">{c.label}</span>
+                <span class="col-span-3 md:col-span-4 lg:col-span-8">
+                  <span class="t-h3 block transition-colors group-hover:text-signal-soft">{t.contact.actions[c.id].title}</span>
+                  <span class="t-meta mt-2 block text-mute">{t.contact.actions[c.id].note}</span>
+                </span>
+                <span class="col-span-1 justify-self-end lg:col-span-2">
+                  <ArrowUpRight size={24} stroke-width={1.5} class="transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                </span>
+              </a>
+              {
+                c.id === 'email' && (
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy={contacts.email}
+                    aria-label={t.contact.copy}
+                    title={t.contact.copy}
+                  >
+                    <Copy size={18} stroke-width={1.5} class="copy-icon" />
+                    <Check size={18} stroke-width={1.5} class="check-icon" />
+                    <span class="copy-tip t-meta" data-copy-tip aria-live="polite" data-copied={t.contact.copied}></span>
+                  </button>
+                )
+              }
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Copy sits just left of the row arrow: a quiet icon, not a second button. */
+  .copy-btn {
+    position: absolute;
+    top: 50%;
+    right: 2.5rem;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: var(--color-mute);
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .copy-btn:hover,
+  .copy-btn:focus-visible {
+    color: var(--color-paper);
+    background: var(--color-ink-2);
+  }
+
+  .copy-btn > :global(svg) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.2s,
+      scale 0.3s var(--ease-out-expo);
+  }
+
+  .copy-btn :global(.check-icon),
+  .copy-btn[data-done] :global(.copy-icon) {
+    opacity: 0;
+    scale: 0.5;
+  }
+
+  .copy-btn[data-done] :global(.check-icon) {
+    opacity: 1;
+    scale: 1;
+    color: var(--color-signal-soft);
+  }
+
+  .copy-tip {
+    position: absolute;
+    right: calc(100% + 0.5rem);
+    white-space: nowrap;
+    color: var(--color-signal-soft);
+    opacity: 0;
+    translate: 0.5rem 0;
+    transition:
+      opacity 0.2s,
+      translate 0.3s var(--ease-out-expo);
+    pointer-events: none;
+  }
+
+  .copy-btn[data-done] .copy-tip {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .inquiry::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-signal);
+    clip-path: circle(0% at var(--cx, 50%) var(--cy, 100%));
+    transition: clip-path 0.7s var(--ease-out-expo);
+  }
+
+  .inquiry:hover,
+  .inquiry:focus-visible {
+    color: var(--color-paper);
+  }
+
+  .inquiry:hover::before,
+  .inquiry:focus-visible::before {
+    clip-path: circle(150% at var(--cx, 50%) var(--cy, 100%));
+  }
+</style>
+
+<script>
+  // Inquiry cards: the fill grows from where the pointer entered.
+  document.querySelectorAll<HTMLElement>('.inquiry').forEach((card) => {
+    card.addEventListener('pointerenter', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--cx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--cy', `${e.clientY - r.top}px`);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const tip = btn.querySelector<HTMLElement>('[data-copy-tip]');
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        if (tip) tip.textContent = tip.dataset.copied ?? '';
+        btn.toggleAttribute('data-done', true);
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          btn.toggleAttribute('data-done', false);
+          if (tip) tip.textContent = '';
+        }, 1800);
+      } catch {
+        window.location.href = `mailto:${btn.dataset.copy}`;
+      }
+    });
+  });
+</script>

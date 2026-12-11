@@ -1,0 +1,26 @@
+---
+import { ArrowLeft } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLocale, useT } from '@/i18n';
+import { ru } from '@/i18n/ru';
+
+const locale = getLocale(Astro);
+const t = useT(locale);
+---
+
+<BaseLayout title={t.notFound.title} noindex alternates={false}>
+  <section class="wrap flex min-h-[80svh] flex-col justify-end pt-28 pb-20">
+    <p class="t-meta text-signal-text">(404)</p>
+    <h1 class="t-display mt-6">{t.notFound.title}</h1>
+    <div class="mt-10 flex flex-col gap-8 border-t border-rule pt-6 md:flex-row md:items-center md:justify-between">
+      <p class="t-lead max-w-[40ch] text-graphite">{t.notFound.text}</p>
+      <a href="/" class="group btn btn-ink">
+        <ArrowLeft size={18} stroke-width={1.5} class="group-hover:-translate-x-1" />
+        {t.notFound.home}
+      </a>
+    </div>
+    <p class="t-meta mt-8 text-graphite" lang="ru">
+      {ru.notFound.title}. <a href="/ru/" class="link-underline text-ink">{ru.notFound.home} →</a>
+    </p>
+  </section>
+</BaseLayout>

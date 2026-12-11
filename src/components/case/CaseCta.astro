@@ -1,0 +1,24 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import { getLocale, localePath, useT } from '@/i18n';
+
+const locale = getLocale(Astro);
+const t = useT(locale);
+---
+
+<section class="bg-ink text-paper" aria-labelledby="case-cta-title">
+  <div class="wrap pt-24 md:pt-32">
+    <div class="grid-12 items-end gap-y-10 border-t border-rule-dark pt-10">
+      <div class="col-span-4 md:col-span-6 lg:col-span-8">
+        <h2 id="case-cta-title" class="t-h2">{t.project.ctaTitle}</h2>
+        <p class="t-lead mt-6 max-w-[44ch] text-mute">{t.project.ctaText}</p>
+      </div>
+      <div class="col-span-4 md:col-span-3 lg:col-span-3 lg:col-start-10">
+        <a href={localePath(locale, '/#contact')} class="group btn btn-paper w-full">
+          {t.project.ctaButton}
+          <ArrowRight size={18} stroke-width={1.5} class="group-hover:translate-x-1" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

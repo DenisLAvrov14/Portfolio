@@ -1,0 +1,64 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import { technologies } from '@/data/technologies';
+import { getLocale, useT } from '@/i18n';
+import type { Project } from '@/lib/projects';
+
+interface Props {
+  project: Project;
+  class?: string;
+  stack?: boolean;
+}
+
+const { project, class: className = '', stack = true } = Astro.props;
+const { category, type, status, year } = project.data;
+const locale = getLocale(Astro);
+const t = useT(locale);
+// Cards show the headline technologies only; the case page lists the full stack by layer.
+const STACK_PREVIEW = 5;
+const allLabels = project.data.stack.map((id) => technologies[id].label);
+const stackLabels = allLabels.slice(0, STACK_PREVIEW);
+const stackMore = allLabels.length - stackLabels.length;
+---
+
+<dl class:list={['t-meta grid grid-cols-[auto_1fr] gap-x-6 gap-y-2', className]}>
+  <dt class="opacity-60">{t.project.category}</dt>
+  <dd>{category}</dd>
+  {
+    type && (
+      <>
+        <dt class="opacity-60">{t.project.type}</dt>
+        <dd>{t.project.types[type]}</dd>
+      </>
+    )
+  }
+  {
+    status && (
+      <>
+        <dt class="opacity-60">{t.project.status}</dt>
+        <dd>
+          <StatusBadge status={status} />
+        </dd>
+      </>
+    )
+  }
+  {
+    year && (
+      <>
+        <dt class="opacity-60">{t.project.year}</dt>
+        <dd>{year}</dd>
+      </>
+    )
+  }
+  {
+    stack && stackLabels.length > 0 && (
+      <>
+        <dt class="opacity-60">{t.project.stack}</dt>
+        <dd>
+          {stackLabels.join(' · ')}
+          {stackMore > 0 && <span class="opacity-60"> +{stackMore}</span>}
+        </dd>
+      </>
+    )
+  }
+</dl>

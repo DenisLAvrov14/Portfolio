@@ -1,0 +1,19 @@
+---
+/** Wraps each word in a mask so headings can rise word by word (`data-reveal="words"` on the parent). */
+interface Props {
+  text: string;
+}
+
+const words = Astro.props.text.split(' ');
+---
+
+{
+  words.map((w, i) => (
+    <>
+      <span class="sw">
+        <span style={`--wi:${i}`}>{w}</span>
+      </span>
+      {i < words.length - 1 && ' '}
+    </>
+  ))
+}

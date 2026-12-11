@@ -1,0 +1,20 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import ProjectIndex from '@/components/home/ProjectIndex.astro';
+import CaseCta from '@/components/case/CaseCta.astro';
+import { getProjects } from '@/lib/projects';
+import { getLocale, useT } from '@/i18n';
+
+const locale = getLocale(Astro);
+const t = useT(locale);
+const projects = await getProjects(locale);
+---
+
+<BaseLayout title={t.work.indexTitle} description={t.work.indexLead}>
+  <section class="wrap pt-28 pb-24 md:pt-36 md:pb-36">
+    <SectionHeading as="h1" index="W" label={t.work.indexTitle} title={t.work.indexLead} aside={t.work.count(projects.length)} />
+    <ProjectIndex projects={projects} />
+  </section>
+  <CaseCta />
+</BaseLayout>

@@ -1,0 +1,360 @@
+---
+/**
+ * Request form. Submissions are posted to Web3Forms, which emails them to
+ * Denis — the site stays fully static and the visitor never leaves the page.
+ *
+ * Spam protection, cheapest first:
+ *  1. honeypot field (`botcheck`), also checked by Web3Forms on its side;
+ *  2. time trap — a form sent within seconds of opening the page is a bot;
+ *  3. link limit — link-stuffed messages are rejected;
+ *  4. cooldown — one request per minute per browser;
+ *  5. Web3Forms' own server-side spam filter.
+ */
+import { ArrowRight } from '@lucide/astro';
+import { contactForm, inquiries as inquiriesData } from '@/data/contacts';
+import { getLocale, localePath, useT } from '@/i18n';
+
+const locale = getLocale(Astro);
+const t = useT(locale);
+const f = t.contact.form;
+const inquiries = inquiriesData[locale];
+// The email templates double as per-topic hints for the message field.
+const hint = (body: string) =>
+  body
+    .split('\n\n')
+    .slice(1)
+    .map((line) => line.replace(/:\s*$/, '').trim())
+    .filter(Boolean)
+    .join(' · ');
+---
+
+<div id="contact-form" class="request-panel mt-20 scroll-mt-24 md:mt-28">
+  <div class="grid-12 gap-y-8">
+    <div class="col-span-4 md:col-span-6 lg:col-span-4">
+      <p class="t-meta text-signal-soft">{f.label}</p>
+      <h3 class="t-h3 mt-4">{f.title}</h3>
+      <p class="mt-3 max-w-[32ch] text-mute">{f.note}</p>
+    </div>
+
+    <form
+      class="request col-span-4 md:col-span-6 lg:col-span-8"
+      action={contactForm.endpoint}
+      method="POST"
+      data-key={contactForm.accessKey}
+      data-sending={f.sending}
+    >
+      <input type="hidden" name="access_key" value={contactForm.accessKey} />
+      <input type="hidden" name="subject" value="" />
+      <input type="hidden" name="from_name" value="Portfolio" />
+      <!-- Honeypot: invisible to people, bots tick it. -->
+      <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <fieldset>
+        <legend class="t-meta text-mute">{f.topic}</legend>
+        <div class="mt-4 flex flex-wrap gap-2">
+          {
+            inquiries.map((q, i) => (
+              <label class="chip">
+                <input
+                  type="radio"
+                  name="topic"
+                  value={q.title}
+                  data-topic={q.id}
+                  data-subject={q.subject}
+                  data-hint={hint(q.body)}
+                  checked={i === 0}
+                  class="sr-only"
+                />
+                <span>{q.title}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="mt-8 grid gap-x-4 gap-y-6 md:grid-cols-2">
+        <label class="field">
+          <span class="t-meta text-mute">{f.name}</span>
+          <input type="text" name="name" required autocomplete="name" maxlength="120" />
+        </label>
+        <label class="field">
+          <span class="t-meta text-mute">{f.contact}</span>
+          <input type="text" name="contact" required autocomplete="email" maxlength="160" />
+        </label>
+        <label class="field md:col-span-2">
+          <span class="t-meta text-mute">{f.message}</span>
+          <textarea
+            name="message"
+            required
+            rows="5"
+            maxlength="5000"
+            placeholder={hint(inquiries[0].body) || f.messagePlaceholder}
+            data-fallback={f.messagePlaceholder}></textarea>
+        </label>
+      </div>
+
+      <label class="consent mt-6 flex items-start gap-3 text-[0.9375rem] text-mute">
+        <input type="checkbox" name="consent" value="yes" required />
+        <span>
+          {f.consent[0]}<a href={localePath(locale, '/privacy/')} class="link-underline text-paper" target="_blank"
+            >{f.consent[1]}</a
+          >{f.consent[2]}
+        </span>
+      </label>
+
+      <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center">
+        <button type="submit" class="group btn btn-paper" data-submit>
+          <span data-submit-label>{f.submit}</span>
+          <ArrowRight size={18} stroke-width={1.5} class="group-hover:translate-x-1" />
+        </button>
+        <p
+          class="t-meta text-mute"
+          data-status
+          role="status"
+          aria-live="polite"
+          data-success={f.success}
+          data-error={f.error}
+          data-cooldown={f.cooldown}
+          data-links={f.links}
+          data-unconfigured={f.notConfigured}
+        >
+        </p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  /* A raised panel so the form reads as its own block on the dark section. */
+  .request-panel {
+    position: relative;
+    padding: 1.5rem 1.25rem;
+    background: var(--color-ink-2);
+    border: 1px solid var(--color-rule-dark);
+    border-top: 2px solid var(--color-signal);
+  }
+
+  @media (min-width: 48rem) {
+    .request-panel {
+      padding: 2.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .request-panel {
+      padding: 3rem;
+    }
+  }
+
+  .chip {
+    cursor: pointer;
+  }
+
+  .chip > span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid #343743;
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
+  }
+
+  .chip:hover > span {
+    border-color: var(--color-paper);
+  }
+
+  .chip input:checked + span {
+    background: var(--color-signal);
+    border-color: var(--color-signal);
+    color: var(--color-paper);
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--color-signal-soft);
+    outline-offset: 2px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid #343743;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    border-radius: 0;
+    resize: vertical;
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: #6a6e78;
+  }
+
+  .field input:hover,
+  .field textarea:hover {
+    border-color: var(--color-mute);
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--color-signal-soft);
+    box-shadow: 0 0 0 3px rgb(157 140 255 / 0.18);
+  }
+
+  .consent input {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    border: 1px solid #4a4e5a;
+    background: var(--color-ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+
+  .consent input::after {
+    content: '';
+    width: 0.65rem;
+    height: 0.35rem;
+    border-left: 2px solid var(--color-paper);
+    border-bottom: 2px solid var(--color-paper);
+    rotate: -45deg;
+    translate: 0 -0.08rem;
+    opacity: 0;
+  }
+
+  .consent input:checked {
+    background: var(--color-signal);
+    border-color: var(--color-signal);
+  }
+
+  .consent input:checked::after {
+    opacity: 1;
+  }
+
+  .consent input:hover {
+    border-color: var(--color-paper);
+  }
+
+  .consent input:focus-visible {
+    outline: 2px solid var(--color-signal-soft);
+    outline-offset: 2px;
+  }
+
+  .request[data-state='success'] [data-status] {
+    color: var(--color-signal-soft);
+  }
+
+  .request[data-state='error'] [data-status] {
+    color: #ff8f8f;
+  }
+</style>
+
+<script>
+  const MIN_FILL_MS = 3000; // faster than this, nobody typed it by hand
+  const COOLDOWN_MS = 60_000;
+  const MAX_LINKS = 3;
+  const SENT_KEY = 'contact-form-sent-at';
+  const openedAt = Date.now();
+
+  document.querySelectorAll<HTMLFormElement>('form.request').forEach((form) => {
+    const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const idle = submitLabel.textContent ?? '';
+    const topics = [...form.querySelectorAll<HTMLInputElement>('input[name="topic"]')];
+
+    const selected = () => topics.find((r) => r.checked) ?? topics[0];
+    const syncHint = () => {
+      message.placeholder = selected().dataset.hint || message.dataset.fallback || '';
+    };
+    topics.forEach((r) => r.addEventListener('change', syncHint));
+
+    const show = (state: 'success' | 'error', text = '') => {
+      form.dataset.state = state;
+      status.textContent = text;
+    };
+    const succeed = () => {
+      show('success', status.dataset.success);
+      form.reset();
+      syncHint();
+    };
+
+    // Inquiry cards above pick a topic and bring the visitor to the form.
+    document.querySelectorAll<HTMLAnchorElement>('[data-inquiry]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        e.preventDefault();
+        const radio = topics.find((r) => r.dataset.topic === card.dataset.inquiry);
+        if (radio) {
+          radio.checked = true;
+          syncHint();
+        }
+        form.closest('#contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        form.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const text = String(data.get('message') ?? '');
+
+      // Bots: pretend it worked and send nothing, so they don't retry.
+      if (data.get('botcheck') || Date.now() - openedAt < MIN_FILL_MS) return succeed();
+
+      if ((text.match(/https?:\/\/|www\./gi) ?? []).length > MAX_LINKS) return show('error', status.dataset.links);
+      const last = Number(localStorage.getItem(SENT_KEY) ?? 0);
+      if (Date.now() - last < COOLDOWN_MS) return show('error', status.dataset.cooldown);
+      if (!form.dataset.key) return show('error', status.dataset.unconfigured);
+
+      const topic = selected();
+      const contact = String(data.get('contact') ?? '').trim();
+      data.set('subject', `${topic.dataset.subject} — ${data.get('name')}`);
+      // An email address becomes the reply-to; a Telegram handle stays in `contact`.
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) data.set('email', contact);
+
+      submit.disabled = true;
+      submitLabel.textContent = form.dataset.sending ?? idle;
+      form.removeAttribute('data-state');
+      status.textContent = '';
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: data,
+        });
+        const json = (await res.json().catch(() => ({}))) as { success?: boolean };
+        if (!res.ok || !json.success) throw new Error('send failed');
+        localStorage.setItem(SENT_KEY, String(Date.now()));
+        succeed();
+      } catch {
+        show('error', status.dataset.error);
+      } finally {
+        submit.disabled = false;
+        submitLabel.textContent = idle;
+      }
+    });
+  });
+</script>

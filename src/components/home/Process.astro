@@ -1,0 +1,38 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { processSteps as stepsData } from '@/data/process';
+import { getLocale, useT } from '@/i18n';
+
+const locale = getLocale(Astro);
+const t = useT(locale);
+const processSteps = stepsData[locale];
+---
+
+<section id="process" class="wrap scroll-mt-16 pb-28 md:pb-40" aria-labelledby="process-title">
+  <SectionHeading id="process-title" index="03" label={t.process.label} title={t.process.title} />
+
+  <div class="relative">
+  <span class="line-fill absolute -top-px left-0 z-10 h-[3px] w-full bg-signal" aria-hidden="true"></span>
+  <ol class="grid border-t border-ink lg:grid-cols-5">
+    {
+      processSteps.map((step, i) => (
+        <li
+          class="group relative grid grid-cols-[3.5rem_1fr] gap-y-2 border-b border-rule py-7 lg:block lg:border-b-0 lg:border-l lg:px-6 lg:pt-8 lg:pb-0 lg:first:border-l-0 lg:first:pl-0"
+          data-reveal
+          style={`--reveal-i:${i}`}
+        >
+          <span
+            class="absolute -top-[5px] left-0 hidden size-[9px] bg-ink transition-colors group-hover:bg-signal lg:block lg:group-[:not(:first-child)]:left-[-5px]"
+            aria-hidden="true"
+          />
+          <span class="t-meta pt-1.5 text-signal-text">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h3 class="text-[1.5rem] leading-tight font-semibold tracking-[-0.025em] lg:mt-20">{step.title}</h3>
+            <p class="mt-3 max-w-[40ch] text-graphite">{step.description}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  </div>
+</section>

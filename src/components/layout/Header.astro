@@ -1,0 +1,133 @@
+---
+import { site } from '@/data/site';
+import { getNavigation } from '@/data/navigation';
+import { contacts, profiles } from '@/data/contacts';
+import { getLocale, localePath, useT } from '@/i18n';
+
+const locale = getLocale(Astro);
+const t = useT(locale);
+const navigation = getNavigation(locale);
+const home = localePath(locale, '/');
+---
+
+<header
+  data-header
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-paper transition-[transform,border-color] duration-500 ease-out-expo data-[hidden]:-translate-y-full data-[scrolled]:border-rule motion-reduce:transition-none"
+>
+  <div class="wrap flex h-16 items-center justify-between">
+    <a href={home} class="text-[1.0625rem] font-semibold tracking-[-0.02em]" aria-label={`${site.name} — ${t.nav.home}`}>
+      {site.name}
+    </a>
+
+    <nav aria-label={t.nav.primary} class="hidden md:block">
+      <ul class="flex items-center gap-9">
+        {
+          navigation.map((item, i) => (
+            <li>
+              <a href={item.href} class="group inline-flex items-baseline gap-1.5 text-[0.9375rem]">
+                <span class="t-meta text-[0.625rem] text-graphite transition-colors group-hover:text-signal-text">0{i + 1}</span>
+                <span class="link-underline">{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      class="t-meta -mr-2 inline-flex min-h-11 items-center gap-2 px-2 md:hidden"
+      aria-haspopup="dialog"
+      aria-controls="menu"
+      data-menu-open
+    >
+      {t.nav.menu}
+      <span class="flex w-4 flex-col gap-[5px]" aria-hidden="true">
+        <span class="h-px bg-ink"></span>
+        <span class="h-px bg-ink"></span>
+      </span>
+    </button>
+  </div>
+</header>
+
+<dialog
+  id="menu"
+  data-menu
+  aria-label={t.nav.menu}
+  class="m-0 h-dvh max-h-none w-full max-w-none bg-ink p-0 text-paper backdrop:bg-transparent"
+>
+  <div class="wrap flex h-full flex-col">
+    <div class="flex h-16 shrink-0 items-center justify-between">
+      <a href={home} class="text-[1.0625rem] font-semibold tracking-[-0.02em]" data-menu-link>{site.name}</a>
+      <button type="button" class="t-meta -mr-2 min-h-11 px-2" data-menu-close>{t.nav.close}</button>
+    </div>
+    <nav aria-label={t.nav.primary} class="mt-10 flex-1">
+      <ul class="border-t border-rule-dark">
+        {
+          navigation.map((item, i) => (
+            <li class="border-b border-rule-dark">
+              <a href={item.href} class="flex items-baseline gap-4 py-5" data-menu-link>
+                <span class="t-meta text-signal-soft">0{i + 1}</span>
+                <span class="text-[2.75rem] leading-none font-semibold tracking-[-0.04em]">{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="t-meta flex flex-wrap gap-x-6 gap-y-3 pb-8 text-mute">
+      <a href={`mailto:${contacts.email}`} class="text-paper">Email ↗</a>
+      {
+        profiles.map((p) => (
+          <a href={p.url} target="_blank" rel="noopener noreferrer">
+            {p.label} ↗
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+
+  // Hide on scroll down, reveal on scroll up.
+  if (header) {
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      header.toggleAttribute('data-scrolled', y > 8);
+      const goingDown = y > lastY && y > 240;
+      header.toggleAttribute('data-hidden', goingDown && !header.contains(document.activeElement));
+      lastY = y;
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    header.addEventListener('focusin', () => header.removeAttribute('data-hidden'));
+    update();
+  }
+
+  // Mobile menu: native <dialog> gives focus trapping and Esc for free.
+  if (menu) {
+    const opener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+    opener?.addEventListener('click', () => {
+      menu.showModal();
+      opener.setAttribute('aria-expanded', 'true');
+    });
+    menu.addEventListener('close', () => opener?.setAttribute('aria-expanded', 'false'));
+    menu.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+    menu.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => menu.close()));
+    window.matchMedia('(min-width: 48rem)').addEventListener('change', (e) => e.matches && menu.close());
+  }
+</script>

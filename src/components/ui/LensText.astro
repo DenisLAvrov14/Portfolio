@@ -1,0 +1,358 @@
+---
+/**
+ * "Inspect lens" display type. Over the text, the pointer becomes a lens that
+ * reveals the blueprint of the type underneath: glyph outlines, a millimetre
+ * grid, baseline / x-height / cap-height guides and live coordinates.
+ *
+ * The original text is untouched for readers and screen readers; the lens is
+ * an aria-hidden copy laid exactly over it and clipped to a circle.
+ * Fine pointers only. Without JS (or on touch) it is plain display type.
+ */
+interface Line {
+  text: string;
+  muted?: boolean;
+}
+
+interface Props {
+  lines: Line[];
+  /** Full accessible text. Omit together with `decorative` for purely visual type. */
+  label?: string;
+  as?: 'h1' | 'h2' | 'p';
+  id?: string;
+  /** Typography classes, applied to the text and its blueprint copy alike. */
+  class?: string;
+  /** Spacing / layout classes for the outer wrapper. */
+  rootClass?: string;
+  tone?: 'light' | 'dark';
+  /** Rise line by line on page load. */
+  animate?: boolean;
+  decorative?: boolean;
+  /** Accent glyph appended to the last line (e.g. a full stop). */
+  suffix?: string;
+  /** Keep every line on a single row from this breakpoint up. */
+  nowrap?: boolean;
+}
+
+const {
+  lines,
+  label,
+  as: Tag = 'p',
+  id,
+  class: typeClass = '',
+  rootClass = '',
+  tone = 'light',
+  animate = false,
+  decorative = false,
+  suffix,
+  nowrap = true,
+} = Astro.props;
+const last = lines.length - 1;
+---
+
+<div class={rootClass}>
+<div class:list={['lens-root relative', nowrap && 'lens-nowrap']} data-lens-root data-tone={tone}>
+  <Tag id={id} class={typeClass} aria-hidden={decorative ? 'true' : undefined}>
+    {!decorative && label && <span class="sr-only">{label}</span>}
+    <span aria-hidden="true">
+      {
+        lines.map((l, i) => (
+          <span class="lens-line">
+            <span class:list={['block', animate && 'lens-rise', l.muted && 'lens-muted']} style={`--i:${i}`}>
+              {l.text}
+              {i === last && suffix && <span class="lens-accent">{suffix}</span>}
+            </span>
+          </span>
+        ))
+      }
+    </span>
+  </Tag>
+
+  <div class="lens-layer" data-lens-layer aria-hidden="true">
+    <div class:list={['lens-copy', typeClass]}>
+      {
+        lines.map((l, i) => (
+          <span class="lens-line">
+            <span class="block">
+              {l.text}
+              {i === last && suffix}
+              <span class="lens-bl" />
+            </span>
+          </span>
+        ))
+      }
+    </div>
+    <div class="lens-guides" data-lens-guides></div>
+    <span class="lens-cross lens-cross-x"></span>
+    <span class="lens-cross lens-cross-y"></span>
+  </div>
+  <span class="lens-ring" aria-hidden="true"></span>
+  <span class="lens-readout" data-lens-readout aria-hidden="true"></span>
+</div>
+</div>
+
+<style>
+  .lens-root {
+    --pad: 12rem;
+    --lr: 0px;
+    --rx: -999px;
+    --ry: -999px;
+    --accent: var(--color-signal);
+    --paper: var(--color-paper);
+    --grid: rgb(90 69 240 / 0.1);
+    --guide: rgb(90 69 240 / 0.55);
+  }
+
+  .lens-root[data-tone='dark'] {
+    --accent: var(--color-signal-soft);
+    --paper: var(--color-ink);
+    --grid: rgb(157 140 255 / 0.12);
+    --guide: rgb(157 140 255 / 0.6);
+  }
+
+  .lens-line {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.2em 0.12em;
+    margin-block: -0.2em -0.12em;
+  }
+
+  @media (width >= 64rem) {
+    .lens-nowrap .lens-line {
+      white-space: nowrap;
+    }
+  }
+
+  .lens-muted {
+    color: var(--color-graphite);
+  }
+
+  .lens-accent {
+    color: var(--accent);
+  }
+
+  /* --- blueprint layer ------------------------------------------------ */
+  .lens-layer {
+    position: absolute;
+    inset: calc(var(--pad) * -1);
+    padding: var(--pad);
+    pointer-events: none;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+    background-position: calc(var(--pad) - 1px) calc(var(--pad) - 1px);
+    clip-path: circle(var(--lr) at calc(var(--rx) + var(--pad)) calc(var(--ry) + var(--pad)));
+    z-index: 2;
+  }
+
+  .lens-copy {
+    position: relative;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent);
+    paint-order: stroke;
+  }
+
+  .lens-bl {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    vertical-align: baseline;
+  }
+
+  .lens-guides {
+    position: absolute;
+    inset: 0;
+  }
+
+  .lens-guides :global(.g) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px dashed var(--guide);
+  }
+
+  .lens-guides :global(.g.base) {
+    border-top-style: solid;
+    border-top-color: var(--accent);
+  }
+
+  .lens-guides :global(.g > span) {
+    position: absolute;
+    left: calc(var(--rx) + var(--pad) + 14px);
+    top: 3px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .lens-cross {
+    position: absolute;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .lens-cross-x {
+    left: 0;
+    right: 0;
+    height: 1px;
+    top: calc(var(--ry) + var(--pad));
+  }
+
+  .lens-cross-y {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    left: calc(var(--rx) + var(--pad));
+  }
+
+  /* --- ring + readout (outside the clip) ------------------------------ */
+  .lens-ring,
+  .lens-readout {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .lens-ring {
+    width: calc(var(--lr) * 2);
+    height: calc(var(--lr) * 2);
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    translate: calc(var(--rx) - var(--lr)) calc(var(--ry) - var(--lr));
+  }
+
+  .lens-readout {
+    translate: calc(var(--rx) + var(--lr) * 0.74) calc(var(--ry) + var(--lr) * 0.74);
+    padding: 0.3rem 0.5rem;
+    background: var(--accent);
+    color: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  [data-tone='dark'] .lens-readout {
+    color: var(--color-ink);
+  }
+
+  .lens-root[data-lens-active] .lens-readout {
+    opacity: 1;
+  }
+
+  .lens-root[data-lens-active] {
+    --lr: var(--lens-size, 150px);
+    cursor: crosshair;
+  }
+
+  @media (width < 80rem) {
+    .lens-root {
+      --lens-size: 120px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lens-root {
+      transition: --lr 0.6s var(--ease-out-expo);
+    }
+
+    .lens-rise {
+      animation: lens-rise 1.2s var(--ease-out-expo) both;
+      animation-delay: calc(80ms + var(--i, 0) * 110ms);
+    }
+
+    @keyframes lens-rise {
+      from {
+        transform: translateY(105%) rotate(2deg);
+        transform-origin: 0 100%;
+      }
+    }
+  }
+</style>
+
+<script>
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const pad4 = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, '0');
+
+  document.querySelectorAll<HTMLElement>('[data-lens-root]').forEach((root) => {
+    const layer = root.querySelector<HTMLElement>('[data-lens-layer]')!;
+    const copy = layer.querySelector<HTMLElement>('.lens-copy')!;
+    const guides = layer.querySelector<HTMLElement>('[data-lens-guides]')!;
+    const readout = root.querySelector<HTMLElement>('[data-lens-readout]')!;
+
+    // Baseline / x-height / cap-height guides, measured from the real font.
+    const buildGuides = () => {
+      const cs = getComputedStyle(copy);
+      const ctx = document.createElement('canvas').getContext('2d');
+      if (!ctx) return;
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const cap = ctx.measureText('H').actualBoundingBoxAscent;
+      const xh = ctx.measureText('x').actualBoundingBoxAscent;
+      const top = layer.getBoundingClientRect().top;
+      const html: string[] = [];
+      copy.querySelectorAll<HTMLElement>('.lens-bl').forEach((bl) => {
+        const y = bl.getBoundingClientRect().top - top;
+        html.push(
+          `<div class="g cap" style="top:${y - cap}px"><span>Cap height · ${Math.round(cap)}px</span></div>`,
+          `<div class="g x" style="top:${y - xh}px"><span>x-height · ${Math.round(xh)}px</span></div>`,
+          `<div class="g base" style="top:${y}px"><span>Baseline</span></div>`,
+        );
+      });
+      guides.innerHTML = html.join('');
+    };
+
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    let active = false;
+    let raf = 0;
+
+    const loop = () => {
+      const k = reduced.matches ? 1 : 0.2;
+      x += (tx - x) * k;
+      y += (ty - y) * k;
+      root.style.setProperty('--rx', `${x}px`);
+      root.style.setProperty('--ry', `${y}px`);
+      readout.textContent = `X ${pad4(x)}  Y ${pad4(y)}`;
+      raf = active || Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3 ? requestAnimationFrame(loop) : 0;
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!fine.matches || e.pointerType !== 'mouse') return;
+        const r = root.getBoundingClientRect();
+        const lx = e.clientX - r.left;
+        const ly = e.clientY - r.top;
+        const inside = lx > -24 && ly > -24 && lx < r.width + 24 && ly < r.height + 24;
+        if (inside && !active) {
+          x = lx;
+          y = ly;
+        }
+        active = inside;
+        root.toggleAttribute('data-lens-active', inside);
+        tx = lx;
+        ty = ly;
+        if (!raf) raf = requestAnimationFrame(loop);
+      },
+      { passive: true },
+    );
+    document.documentElement.addEventListener('pointerleave', () => {
+      active = false;
+      root.removeAttribute('data-lens-active');
+    });
+
+    document.fonts?.ready.then(buildGuides);
+    new ResizeObserver(buildGuides).observe(root);
+  });
+</script>

@@ -1,0 +1,59 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import StatusBadge from '@/components/ui/StatusBadge.astro';
+import GridLines from '@/components/ui/GridLines.astro';
+import { getBuilding, projectUrl } from '@/lib/projects';
+import { getLocale, useT } from '@/i18n';
+
+const locale = getLocale(Astro);
+const t = useT(locale);
+const projects = await getBuilding(locale);
+const fmt = new Intl.DateTimeFormat(locale === 'ru' ? 'ru-RU' : 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+// "Dec 2026" / "дек. 2026" — built from parts to drop the Russian "г." suffix.
+const monthYear = (d: Date) => {
+  const parts = fmt.formatToParts(d);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('month')} ${get('year')}`;
+};
+---
+
+{
+  projects.length > 0 && (
+    <section id="building" class="relative scroll-mt-16 bg-ink text-paper" aria-labelledby="building-title">
+      <GridLines dark />
+      <div class="wrap relative pt-24 pb-28 md:pt-32 md:pb-40">
+        <SectionHeading id="building-title" index="05" label={t.building.label} title={t.building.title} dark />
+        <ul class="border-t border-paper/80">
+          {projects.map((p, i) => (
+            <li class="group border-b border-rule-dark" data-reveal style={`--reveal-i:${i}`}>
+              <a href={projectUrl(p)} class="grid-12 items-baseline gap-y-3 py-8 md:py-10">
+                <span class="t-h3 col-span-4 transition-colors group-hover:text-signal-soft md:col-span-3 lg:col-span-3">
+                  {p.data.title}
+                </span>
+                <span class="col-span-4 md:col-span-3 lg:col-span-5">
+                  <span class="t-meta mb-1.5 block text-mute">{t.building.focus}</span>
+                  <span class="text-[1.125rem]">{p.data.building!.focus}</span>
+                </span>
+                <span class="col-span-2 md:col-span-2 md:col-start-4 lg:col-span-2 lg:col-start-auto">
+                  {p.data.status && <StatusBadge status={p.data.status} />}
+                </span>
+                <span class="t-meta col-span-2 flex items-center justify-end gap-3 whitespace-nowrap text-mute md:col-span-1 lg:col-span-2">
+                  <span>
+                    <span class="max-sm:sr-only">{t.building.updated} </span>
+                    {monthYear(p.data.building!.updated)}
+                  </span>
+                  <ArrowUpRight
+                    size={18}
+                    stroke-width={1.5}
+                    class="shrink-0 text-paper transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
+                  />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

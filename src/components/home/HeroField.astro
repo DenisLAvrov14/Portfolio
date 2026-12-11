@@ -1,0 +1,121 @@
+---
+/**
+ * Interactive dot field behind the hero: a Swiss grid of square points with a
+ * slow travelling wave. Near the pointer the points grow, drift away and take
+ * the signal colour. Paused off-screen and in background tabs; drawn once,
+ * static, when reduced motion is requested.
+ */
+---
+
+<canvas class="hero-field pointer-events-none absolute inset-0 h-full w-full" data-hero-field aria-hidden="true"></canvas>
+
+<style>
+  .hero-field {
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 72%, transparent 100%);
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-field]');
+  const ctx = canvas?.getContext('2d');
+
+  if (canvas && ctx) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const INK = [13, 14, 17];
+    const SIGNAL = [90, 69, 240];
+
+    let width = 0;
+    let height = 0;
+    let gap = 28;
+    let points: { x: number; y: number }[] = [];
+    // Pointer in canvas space, smoothed.
+    let px = -1e4;
+    let py = -1e4;
+    let sx = -1e4;
+    let sy = -1e4;
+    let visible = true;
+    let raf = 0;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gap = width < 768 ? 24 : 28;
+      points = [];
+      const ox = ((width % gap) + gap) / 2;
+      const oy = ((height % gap) + gap) / 2;
+      for (let y = oy; y < height; y += gap) for (let x = ox; x < width; x += gap) points.push({ x, y });
+    };
+
+    const draw = (t: number) => {
+      ctx.clearRect(0, 0, width, height);
+      sx += (px - sx) * 0.14;
+      sy += (py - sy) * 0.14;
+      const radius = width < 768 ? 140 : 260;
+      const time = reduced.matches ? 0 : t * 0.00045;
+
+      for (const p of points) {
+        const wave = 0.5 + 0.5 * Math.sin(p.x * 0.006 + p.y * 0.009 - time * 2.2);
+        const dx = p.x - sx;
+        const dy = p.y - sy;
+        const d = Math.hypot(dx, dy) || 1;
+        const k = Math.max(0, 1 - d / radius);
+        const kk = k * k;
+
+        const size = 1.2 + wave * 0.9 + kk * 3.6;
+        const push = kk * 22;
+        const x = p.x + (dx / d) * push;
+        const y = p.y + (dy / d) * push;
+
+        const c = kk > 0.05 ? SIGNAL : INK;
+        const alpha = kk > 0.05 ? 0.25 + kk * 0.75 : 0.07 + wave * 0.11;
+        ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${alpha})`;
+        ctx.fillRect(x - size / 2, y - size / 2, size, size);
+      }
+    };
+
+    const loop = (t: number) => {
+      draw(t);
+      raf = visible && !document.hidden && !reduced.matches ? requestAnimationFrame(loop) : 0;
+    };
+    const start = () => {
+      if (!raf && visible && !document.hidden && !reduced.matches) raf = requestAnimationFrame(loop);
+      if (reduced.matches) draw(0);
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        const r = canvas.getBoundingClientRect();
+        px = e.clientX - r.left;
+        py = e.clientY - r.top;
+        if (sx < -1e3) {
+          sx = px;
+          sy = py;
+        }
+      },
+      { passive: true },
+    );
+    document.documentElement.addEventListener('pointerleave', () => {
+      px = py = -1e4;
+    });
+
+    new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      start();
+    }).observe(canvas);
+    document.addEventListener('visibilitychange', start);
+    reduced.addEventListener('change', start);
+    new ResizeObserver(() => {
+      resize();
+      draw(performance.now());
+    }).observe(canvas);
+
+    resize();
+    start();
+  }
+</script>

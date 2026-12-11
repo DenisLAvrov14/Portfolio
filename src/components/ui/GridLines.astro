@@ -1,0 +1,29 @@
+---
+/** Faint column lines of the layout grid — a "blueprint" backdrop for dark sections. */
+interface Props {
+  dark?: boolean;
+}
+
+const { dark = false } = Astro.props;
+const cols = Array.from({ length: 12 }, (_, i) => i);
+---
+
+<div class="pointer-events-none absolute inset-0" aria-hidden="true">
+  <div class="wrap grid-12 h-full">
+    {
+      cols.map((i) => (
+        <div
+          class:list={[
+            'border-l',
+            dark ? 'border-paper/[0.045]' : 'border-ink/[0.05]',
+            i >= 4 && 'hidden md:block',
+            i >= 6 && 'md:hidden lg:block',
+            (i === 3 || i === 5 || i === 11) && 'border-r',
+            i === 3 && 'md:border-r-0',
+            i === 5 && 'max-md:border-r-0 lg:border-r-0',
+          ]}
+        />
+      ))
+    }
+  </div>
+</div>

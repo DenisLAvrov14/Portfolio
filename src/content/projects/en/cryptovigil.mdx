@@ -1,0 +1,56 @@
+---
+title: CryptoVigil
+slug: cryptovigil
+summary: A SaaS platform for crypto traders — rule-based market alerts delivered to Telegram, a real-time Market Radar and a trading journal that syncs with the exchange. Built and run end to end.
+category: FinTech / SaaS
+type: client
+status: live
+year: '2026'
+order: 1
+featured: primary
+visual: dashboard
+cover: ../../../assets/projects/cryptovigil/trade-review.png
+coverAlt: CryptoVigil Trade Review — net PnL, win rate, profit factor and a trade map of the last 90 days
+gallery:
+  - src: ../../../assets/projects/cryptovigil/journal-calendar.png
+    alt: CryptoVigil trading journal — monthly calendar of daily results with day details
+    caption: Trading journal — daily results by calendar, with a breakdown of every trade
+role: Full-stack developer
+contributions:
+  - Product architecture and feature set
+  - Real-time market data pipeline
+  - Alert engine and Telegram notifications
+  - Market Radar and trading journal
+  - Binance and Bybit integrations
+  - Server infrastructure and operations
+stack:
+  [nextjs, fastify, postgresql, websockets, telegram-api, react, typescript, tailwind, radix-ui, lightweight-charts, nodejs, zod, next-auth, keycloak, binance-api, bybit-api, podman]
+links:
+  live: https://cryptovigil.net
+building:
+  focus: Market Radar, alerts and the trading journal.
+  updated: 2026-12-01
+seo:
+  description: CryptoVigil — a SaaS platform for crypto traders with rule-based Telegram alerts, a real-time Market Radar and a trading journal. Case study by Denis Nesterov.
+---
+
+## Overview
+
+CryptoVigil is a product for traders who don't want to sit in front of charts all day. You describe what matters to you — a price level, a percentage move, a spike in volume — and CryptoVigil watches the exchanges around the clock and sends a Telegram message the moment the condition is met.
+
+The second half of the product looks back instead of forward: a trading journal that syncs closed trades from the exchange and turns them into statistics you can actually learn from.
+
+## What I built
+
+- **Alerts** — user-defined rules on price levels, percentage moves and volume spikes, delivered in the app and via Telegram
+- **Market Radar** — a live view of what is moving across the market, fed by trade streams from several exchanges
+- **Trading journal** — a calendar of daily results and a Trade Review: net PnL, win rate, profit factor, a trade map and trades linked to the alerts that preceded them
+- **Exchange sync** — closed trades imported from the exchange automatically, with locking so manual and background syncs never collide
+- **Web app** — a Next.js interface with interactive charts
+
+## Technical decisions
+
+- **One job per worker.** Market data, the market catalog, alert evaluation, notifications and journal sync each run as a separate service. A slow Telegram API or an exchange reconnect never stalls the rest of the system.
+- **Streams, not polling.** Market workers hold WebSocket connections to the exchanges and keep the data in PostgreSQL; the browser receives live updates over Server-Sent Events.
+- **Typed contracts.** A pnpm monorepo in TypeScript: the API, workers and web app share one database package and Zod schemas, and API contracts are covered by smoke tests.
+- **Small, predictable operations.** Everything runs as rootless Podman containers managed by systemd Quadlet units on a single VPS — no orchestration layer to babysit.
