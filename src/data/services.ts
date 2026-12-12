@@ -6,15 +6,12 @@ export interface Service {
   summary: string;
   /** Concrete examples of work — what a client would actually ask for. */
   examples: string[];
-  /** Slug of a project shown as a real example, where there is one. */
-  project?: string;
 }
 
 export const services: Record<Locale, Service[]> = {
   en: [
     {
       id: 'web-apps',
-      project: 'cryptovigil',
       title: 'Web Applications & SaaS',
       summary:
         'From an MVP to a full product: web apps, client dashboards, analytics platforms and SaaS services built to be launched, not just demoed.',
@@ -22,7 +19,6 @@ export const services: Record<Locale, Service[]> = {
     },
     {
       id: 'ecommerce',
-      project: 'pinpinpin',
       title: 'E-commerce & Shopify',
       summary:
         'Shopify customization and new functionality for stores that have outgrown their theme — plus the integrations and automation behind them.',
@@ -30,7 +26,6 @@ export const services: Record<Locale, Service[]> = {
     },
     {
       id: 'automation',
-      project: 'trading-automation',
       title: 'Automation & Integrations',
       summary:
         'Bots, API integrations and data pipelines that take repetitive work off your team and connect the tools you already use.',
@@ -54,7 +49,6 @@ export const services: Record<Locale, Service[]> = {
   ru: [
     {
       id: 'web-apps',
-      project: 'cryptovigil',
       title: 'Веб-приложения и SaaS',
       summary:
         'От MVP до полноценного продукта: веб-приложения, личные кабинеты, аналитические платформы и SaaS-сервисы, которые запускаются в работу, а не остаются демо.',
@@ -62,7 +56,6 @@ export const services: Record<Locale, Service[]> = {
     },
     {
       id: 'ecommerce',
-      project: 'pinpinpin',
       title: 'E-commerce и Shopify',
       summary:
         'Кастомизация Shopify и новая функциональность для магазинов, которым уже тесно в стандартной теме, — плюс интеграции и автоматизация за ними.',
@@ -70,7 +63,6 @@ export const services: Record<Locale, Service[]> = {
     },
     {
       id: 'automation',
-      project: 'trading-automation',
       title: 'Автоматизация и интеграции',
       summary:
         'Боты, API-интеграции и обработка данных, которые снимают с команды рутину и связывают сервисы, которыми вы уже пользуетесь.',

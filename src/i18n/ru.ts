@@ -57,7 +57,6 @@ export const ru: Dictionary = {
     label: 'Услуги',
     title: 'Чем я могу помочь вашему бизнесу.',
     examples: 'Типичные задачи',
-    example: 'Пример',
     agencyCta: 'Вы агентство? Давайте обсудим партнёрство',
   },
   process: {

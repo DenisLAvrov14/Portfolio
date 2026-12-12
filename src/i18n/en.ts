@@ -51,7 +51,6 @@ export const en = {
     label: 'Services',
     title: 'What I can do for your business.',
     examples: 'Typical work',
-    example: 'Example',
     agencyCta: 'Working with an agency? Let’s discuss a partnership',
   },
   process: {

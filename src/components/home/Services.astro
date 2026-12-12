@@ -1,16 +1,13 @@
 ---
-import { ArrowRight, ArrowUpRight, Plus } from '@lucide/astro';
+import { ArrowRight, Plus } from '@lucide/astro';
 import SectionBar from '@/components/ui/SectionBar.astro';
 import SplitWords from '@/components/ui/SplitWords.astro';
-import ProjectMedia from '@/components/ui/ProjectMedia.astro';
 import { services as servicesData } from '@/data/services';
-import { getProjects, projectUrl } from '@/lib/projects';
 import { getLocale, useT } from '@/i18n';
 
 const locale = getLocale(Astro);
 const t = useT(locale);
-const projects = await getProjects(locale);
-const services = servicesData[locale].map((s) => ({ ...s, example: projects.find((p) => p.data.slug === s.project) }));
+const services = servicesData[locale];
 ---
 
 <section id="services" class="wrap scroll-mt-16 pt-20 pb-28 md:pt-28 md:pb-40" aria-labelledby="services-title">
@@ -46,23 +43,6 @@ const services = servicesData[locale].map((s) => ({ ...s, example: projects.find
                     <li class="border border-rule px-3 py-1.5 text-[0.9375rem]">{e}</li>
                   ))}
                 </ul>
-                {s.example && (
-                  <a href={projectUrl(s.example)} class="group/ex mt-8 block">
-                    <div class="overflow-hidden" data-cursor-label={t.work.cursor}>
-                      <ProjectMedia
-                        project={s.example}
-                        class="aspect-[16/10] w-full !object-left-top"
-                        sizes="(min-width: 64rem) 52vw, 100vw"
-                      />
-                    </div>
-                    <span class="t-meta mt-3 flex items-center justify-between gap-4 text-graphite">
-                      <span>
-                        {t.services.example} <span class="ml-2 text-ink">{s.example.data.title}</span>
-                      </span>
-                      <ArrowUpRight size={16} stroke-width={1.5} class="text-ink transition-transform duration-500 group-hover/ex:translate-x-1 group-hover/ex:-translate-y-1" />
-                    </span>
-                  </a>
-                )}
               </div>
             </details>
           </li>
