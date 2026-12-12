@@ -20,7 +20,7 @@ export const privacy: Record<Locale, { title: string; lead: string; updated: str
     sections: [
       {
         title: 'Who is responsible',
-        paragraphs: [`Denis Nesterov, independent developer based in Tbilisi, Georgia. Contact: ${contacts.email}.`],
+        paragraphs: [`Denis Nesterov, independent developer. Contact: ${contacts.email}.`],
       },
       {
         title: 'The request form',
@@ -58,7 +58,7 @@ export const privacy: Record<Locale, { title: string; lead: string; updated: str
     sections: [
       {
         title: 'Кто отвечает за данные',
-        paragraphs: [`Денис Нестеров, независимый разработчик, Тбилиси, Грузия. Связь: ${contacts.email}.`],
+        paragraphs: [`Денис Нестеров, независимый разработчик. Связь: ${contacts.email}.`],
       },
       {
         title: 'Форма заявки',

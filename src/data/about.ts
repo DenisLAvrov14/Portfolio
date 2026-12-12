@@ -27,7 +27,7 @@ export const about: Record<Locale, About> = {
     ],
   },
   ru: {
-    statement: 'Веду цифровые продукты от первой идеи до продакшн-сервера — и поддерживаю их после запуска.',
+    statement: 'Веду цифровые продукты от первой идеи до продакшн-сервера — и поддерживаю их после запуска.',
     paragraphs: [
       'Работаю со всем стеком: интерфейсы, серверная логика, интеграции и инфраструктура, на которой всё это работает. Вы получаете одного человека, который понимает, как устроена каждая часть продукта.',
       'Я работаю над продуктами от SaaS-платформ до e-commerce и автоматизации и остаюсь с ними после запуска. Это держит меня близко к вопросам, которые стоят перед любым владельцем продукта: что делать дальше, от чего отказаться и как сохранить стабильность.',
@@ -40,16 +40,5 @@ export const about: Record<Locale, About> = {
       { title: 'Автоматизация', text: 'Боты, API-интеграции и обработка данных.' },
       { title: 'Идея → продакшн', text: 'Самостоятельно веду продукт от начала до конца.' },
     ],
-  },
-};
-
-import portraitImage from '@/assets/about/portrait.jpg';
-
-/** Portrait for the About section; set to null to show the typographic placeholder. */
-export const portrait: null | { src: ImageMetadata; alt: Record<Locale, string> } = {
-  src: portraitImage,
-  alt: {
-    en: 'Denis Nesterov outdoors in the mountains above a green valley',
-    ru: 'Денис Нестеров на фоне гор и зелёной долины',
   },
 };

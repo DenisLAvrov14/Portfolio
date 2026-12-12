@@ -11,8 +11,7 @@ export const en = {
     city: 'Tbilisi',
     country: 'Georgia',
     description:
-      'Independent full-stack developer based in Tbilisi, Georgia. Building web applications, SaaS platforms and e-commerce solutions for businesses and agencies.',
-    basedIn: (role: string, place: string) => `${role}, based in ${place}.`,
+      'Independent full-stack developer. Building web applications, SaaS platforms and e-commerce solutions for businesses and agencies.',
   },
   nav: {
     work: 'Work',
@@ -32,15 +31,14 @@ export const en = {
     /** Visual line breaks for the title on large screens. */
     titleLines: ['I build and launch', 'digital products.'],
     intro:
-      'Independent full-stack developer based in Tbilisi, Georgia. Building web applications, SaaS platforms and e-commerce solutions for businesses and agencies.',
+      'Independent full-stack developer. Building web applications, SaaS platforms and e-commerce solutions for businesses and agencies.',
     ctaWork: 'Explore my work',
     ctaTalk: "Let's talk",
     localTime: 'Local time',
-    scroll: 'Selected work',
   },
   work: {
     label: 'Selected Work',
-    title: 'Products I build, launch and keep improving.',
+    title: 'Products I build and keep improving.',
     count: (n: number) => `${n} projects`,
     more: 'More projects',
     all: 'All work',
@@ -53,16 +51,16 @@ export const en = {
     label: 'Services',
     title: 'What I can do for your business.',
     examples: 'Typical work',
+    example: 'Example',
     agencyCta: 'Working with an agency? Let’s discuss a partnership',
   },
   process: {
     label: 'How I Work',
-    title: 'A clear process, from the first call to long after launch.',
+    title: 'A clear process from the first meeting.',
   },
   about: {
     label: 'About',
     title: 'About me',
-    portraitTodo: 'Portrait',
   },
   building: {
     label: 'Currently Building',
@@ -73,6 +71,7 @@ export const en = {
   contact: {
     label: 'Contact',
     title: 'Have a project in mind? Let’s talk.',
+    titleAlt: 'If not, let’s come up with one.',
     lead: 'Pick what fits best and tell me about the task in a few lines — the request comes straight to my inbox.',
     write: 'Leave a request',
     channels: 'Or reach me directly',

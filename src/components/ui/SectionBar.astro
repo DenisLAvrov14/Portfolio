@@ -1,0 +1,27 @@
+---
+/** Section opener row: hairline rule, mono index + label, optional aside. */
+import Scramble from './Scramble.astro';
+
+interface Props {
+  index: string;
+  label: string;
+  aside?: string;
+  dark?: boolean;
+}
+
+const { index, label, aside, dark = false } = Astro.props;
+---
+
+<div
+  class:list={[
+    't-meta relative flex items-baseline justify-between gap-6 border-t pt-4',
+    dark ? 'border-rule-dark text-mute' : 'border-ink text-graphite',
+  ]}
+>
+  <span class="line-fill absolute -top-px left-0 h-px w-full bg-signal" aria-hidden="true"></span>
+  <span>
+    <Scramble text={`(${index})`} class={dark ? 'text-signal-soft' : 'text-signal-text'} />
+    <Scramble text={label} class="ml-3" />
+  </span>
+  {aside && <Scramble text={aside} />}
+</div>

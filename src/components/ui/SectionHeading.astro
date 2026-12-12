@@ -1,9 +1,6 @@
 ---
-/**
- * Section opener: hairline rule, mono index + label, optional aside,
- * then a large display heading.
- */
-import Scramble from './Scramble.astro';
+/** Section opener: SectionBar, then a large display heading. */
+import SectionBar from './SectionBar.astro';
 import SplitWords from './SplitWords.astro';
 
 interface Props {
@@ -20,19 +17,7 @@ const { index, label, title, aside, id, dark = false, as: Tag = 'h2' } = Astro.p
 ---
 
 <header class="mb-14 md:mb-20">
-  <div
-    class:list={[
-      't-meta relative flex items-baseline justify-between gap-6 border-t pt-4',
-      dark ? 'border-rule-dark text-mute' : 'border-ink text-graphite',
-    ]}
-  >
-    <span class="line-fill absolute -top-px left-0 h-px w-full bg-signal" aria-hidden="true"></span>
-    <span>
-      <Scramble text={`(${index})`} class={dark ? 'text-signal-soft' : 'text-signal-text'} />
-      <Scramble text={label} class="ml-3" />
-    </span>
-    {aside && <Scramble text={aside} />}
-  </div>
+  <SectionBar index={index} label={label} aside={aside} dark={dark} />
   <div class="grid-12 mt-8 md:mt-10">
     <Tag id={id} class="t-h2 col-span-4 md:col-span-6 lg:col-span-9" data-reveal="words"><SplitWords text={title} /></Tag>
   </div>

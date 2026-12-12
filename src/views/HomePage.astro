@@ -6,7 +6,6 @@ import SelectedWork from '@/components/home/SelectedWork.astro';
 import Services from '@/components/home/Services.astro';
 import Process from '@/components/home/Process.astro';
 import About from '@/components/home/About.astro';
-import CurrentlyBuilding from '@/components/home/CurrentlyBuilding.astro';
 import Contact from '@/components/home/Contact.astro';
 import { personLd, websiteLd } from '@/lib/structured-data';
 import { getLocale } from '@/i18n';
@@ -17,10 +16,9 @@ const locale = getLocale(Astro);
 <BaseLayout jsonLd={[personLd(locale), websiteLd(locale)]}>
   <Hero />
   <Marquee />
-  <SelectedWork />
   <Services />
   <Process />
   <About />
-  <CurrentlyBuilding />
+  <SelectedWork />
   <Contact />
 </BaseLayout>

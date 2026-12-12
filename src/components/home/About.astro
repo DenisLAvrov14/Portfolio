@@ -1,63 +1,53 @@
 ---
-import { Image } from 'astro:assets';
-import SectionHeading from '@/components/ui/SectionHeading.astro';
-import { about as aboutData, portrait } from '@/data/about';
-import { site } from '@/data/site';
+import SectionBar from '@/components/ui/SectionBar.astro';
+import { about as aboutData } from '@/data/about';
 import { getLocale, useT } from '@/i18n';
 
 const locale = getLocale(Astro);
 const t = useT(locale);
 const about = aboutData[locale];
+const words = about.statement.split(' ');
 ---
 
-<section id="about" class="wrap scroll-mt-16 pb-28 md:pb-40" aria-labelledby="about-title">
-  <SectionHeading id="about-title" index="04" label={t.about.label} title={about.statement} />
+<section id="about" class="wrap scroll-mt-16 pt-24 pb-28 md:pt-36 md:pb-40" aria-labelledby="about-title">
+  <SectionBar index="03" label={t.about.label} />
 
-  <div class="grid-12 gap-y-12">
-    <figure class="col-span-4 md:col-span-3 lg:col-span-4" data-reveal>
-      {
-        portrait ? (
-          <Image
-            src={portrait.src}
-            alt={portrait.alt[locale]}
-            class="aspect-[4/5] w-full bg-paper-2 object-cover object-top"
-            widths={[480, 720, 960, 1280]}
-            sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw"
-          />
-        ) : (
-          <div class="relative flex aspect-[4/5] w-full items-end justify-between overflow-hidden bg-paper-2 p-5">
-            <span class="absolute -top-[0.12em] -left-[0.04em] text-[clamp(8rem,22vw,20rem)] leading-none font-semibold tracking-[-0.06em] text-rule select-none" aria-hidden="true">
-              DN
-            </span>
-            <span class="t-meta relative text-graphite">{t.about.portraitTodo}</span>
-            <span class="t-meta relative text-graphite">4 : 5</span>
-          </div>
-        )
-      }
-      <figcaption class="t-meta mt-3 flex justify-between text-graphite">
-        <span>{site.name}</span>
-        <span>{t.site.city}, {t.site.country}</span>
-      </figcaption>
-    </figure>
+  <h2 id="about-title" class="statement t-h2 mt-8 md:mt-10" data-progress style={`--n:${words.length}`}>
+    {words.map((w, i) => <><span style={`--s:${i}`}>{w}</span>{' '}</>)}
+  </h2>
 
-    <div class="col-span-4 md:col-span-3 lg:col-span-7 lg:col-start-6">
-      <p class="t-lead" data-reveal>
-        {t.site.basedIn(t.site.role, `${t.site.city}, ${t.site.country}`)}
-      </p>
-      <div class="mt-6 space-y-5 text-[1.125rem] text-graphite">
-        {about.paragraphs.map((p) => <p data-reveal>{p}</p>)}
-      </div>
-
-      <dl class="mt-14 grid border-t border-ink sm:grid-cols-2 sm:gap-x-8">
-        {
-          about.focus.map((f, i) => (
-            <div class="border-b border-rule py-5" data-reveal style={`--reveal-i:${i % 2}`}>
-              <dt class="font-semibold tracking-[-0.01em]">{f.title}</dt>
-              <dd class="mt-1 text-graphite">{f.text}</dd>
-            </div>
-          ))
-        }
-      </dl>
+  <div class="grid-12 mt-14 gap-y-6 md:mt-20">
+    <p class="t-lead col-span-4 md:col-span-6 lg:col-span-4" data-reveal>{t.site.role}.</p>
+    <div class="col-span-4 space-y-5 text-[1.125rem] text-graphite md:col-span-6 lg:col-span-7 lg:col-start-6">
+      {about.paragraphs.map((p) => <p data-reveal>{p}</p>)}
     </div>
   </div>
+
+  <dl class="mt-14 grid gap-x-6 gap-y-8 sm:grid-cols-2 md:mt-20 md:grid-cols-3 lg:grid-cols-6">
+    {
+      about.focus.map((f, i) => (
+        <div class="border-t border-ink pt-4" data-reveal style={`--reveal-i:${i}`}>
+          <dt class="text-[1.0625rem] font-semibold tracking-[-0.02em]">{f.title}</dt>
+          <dd class="mt-2 text-[0.9375rem] leading-normal text-graphite">{f.text}</dd>
+        </div>
+      ))
+    }
+  </dl>
 </section>
+
+<style>
+  /* Words go from pale to ink as the statement scrolls up the screen. */
+  .statement {
+    --p: 1;
+  }
+
+  @media (width >= 24rem) {
+    .statement > span {
+      white-space: nowrap;
+    }
+  }
+
+  .statement > span {
+    opacity: clamp(0.16, (var(--p) * (var(--n) + 3) - var(--s)) / 3, 1);
+  }
+</style>

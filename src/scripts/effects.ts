@@ -154,7 +154,35 @@ function initMagnetic() {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/* Scroll progress: --p goes 0 → 1 while [data-progress] crosses the   */
+/* viewport. Styles default to the finished state (--p: 1).            */
+/* ------------------------------------------------------------------ */
+function initProgress() {
+  const items = [...document.querySelectorAll<HTMLElement>('[data-progress]')];
+  if (!motionOk() || !items.length) return;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const vh = window.innerHeight;
+    for (const el of items) {
+      const r = el.getBoundingClientRect();
+      const p = (vh * 0.88 - r.top) / Math.max(r.height, vh * 0.5);
+      el.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(4));
+    }
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  update();
+}
+
 initReveal();
+initProgress();
 initScramble();
 initCursorBadge();
 initMagnetic();

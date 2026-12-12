@@ -1,54 +1,81 @@
 ---
-import { ArrowRight, Plus } from '@lucide/astro';
-import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { ArrowRight, ArrowUpRight, Plus } from '@lucide/astro';
+import SectionBar from '@/components/ui/SectionBar.astro';
+import SplitWords from '@/components/ui/SplitWords.astro';
+import ProjectMedia from '@/components/ui/ProjectMedia.astro';
 import { services as servicesData } from '@/data/services';
+import { getProjects, projectUrl } from '@/lib/projects';
 import { getLocale, useT } from '@/i18n';
 
 const locale = getLocale(Astro);
 const t = useT(locale);
-const services = servicesData[locale];
+const projects = await getProjects(locale);
+const services = servicesData[locale].map((s) => ({ ...s, example: projects.find((p) => p.data.slug === s.project) }));
 ---
 
-<section id="services" class="wrap scroll-mt-16 pb-28 md:pb-40" aria-labelledby="services-title">
-  <SectionHeading id="services-title" index="02" label={t.services.label} title={t.services.title} />
+<section id="services" class="wrap scroll-mt-16 pt-20 pb-28 md:pt-28 md:pb-40" aria-labelledby="services-title">
+  <SectionBar index="01" label={t.services.label} />
 
-  <ul class="border-t border-ink">
-    {
-      services.map((s, i) => (
-        <li class="border-b border-rule" data-reveal style={`--reveal-i:${i}`}>
-          <details class="group" name="services" open={i === 0}>
-            <summary class="grid-12 cursor-pointer list-none items-baseline py-7 md:py-9 [&::-webkit-details-marker]:hidden">
-              <span class="t-meta col-span-1 text-signal-text">{String(i + 1).padStart(2, '0')}</span>
-              <h3 class="t-h3 col-span-2 transition-colors group-hover:text-signal-text md:col-span-4 lg:col-span-5">{s.title}</h3>
-              <p class="hidden text-graphite lg:col-span-5 lg:block">{s.summary}</p>
-              <span class="col-span-1 justify-self-end self-center">
+  <div class="grid-12 mt-8 gap-y-12 md:mt-10">
+    <div class="col-span-4 md:col-span-6 lg:col-span-5">
+      <div class="lg:sticky lg:top-28">
+        <h2 id="services-title" class="t-h2" data-reveal="words"><SplitWords text={t.services.title} /></h2>
+        <a href="#inquiry-agency" class="group mt-10 hidden items-center gap-3 border-b border-ink pb-1 text-[1.125rem] transition-colors hover:border-signal hover:text-signal-text lg:inline-flex">
+          {t.services.agencyCta}
+          <ArrowRight size={18} stroke-width={1.5} class="shrink-0 transition-transform duration-500 group-hover:translate-x-1" />
+        </a>
+      </div>
+    </div>
+
+    <ul class="col-span-4 border-t border-ink md:col-span-6 lg:col-span-7 lg:mt-3">
+      {
+        services.map((s, i) => (
+          <li class="border-b border-rule" data-reveal style={`--reveal-i:${i}`}>
+            <details class="group" name="services" open={i === 0}>
+              <summary class="grid cursor-pointer list-none grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 py-6 md:py-7 [&::-webkit-details-marker]:hidden">
+                <span class="t-meta text-signal-text">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="t-h3 transition-colors group-hover:text-signal-text">{s.title}</h3>
                 <span class="flex size-10 items-center justify-center border border-rule transition-colors group-hover:border-ink group-open:bg-ink group-open:text-paper">
                   <Plus size={18} stroke-width={1.5} class="transition-transform duration-500 ease-out-expo group-open:rotate-45" />
                 </span>
-              </span>
-            </summary>
-            <div class="grid-12 pb-9">
-              <p class="col-span-4 col-start-1 text-graphite md:col-span-4 md:col-start-2 lg:hidden">{s.summary}</p>
-              <div class="col-span-4 mt-6 md:col-span-5 md:col-start-2 lg:col-span-5 lg:col-start-7 lg:mt-0">
-                <p class="t-meta mb-3 text-graphite">{t.services.examples}</p>
-                <ul class="flex flex-wrap gap-2">
+              </summary>
+              <div class="pb-9 md:pl-14">
+                <p class="max-w-[58ch] text-[1.125rem] text-graphite">{s.summary}</p>
+                <ul class="mt-6 flex flex-wrap gap-2" aria-label={t.services.examples}>
                   {s.examples.map((e) => (
                     <li class="border border-rule px-3 py-1.5 text-[0.9375rem]">{e}</li>
                   ))}
                 </ul>
+                {s.example && (
+                  <a href={projectUrl(s.example)} class="group/ex mt-8 block">
+                    <div class="overflow-hidden" data-cursor-label={t.work.cursor}>
+                      <ProjectMedia
+                        project={s.example}
+                        class="aspect-[16/10] w-full !object-left-top"
+                        sizes="(min-width: 64rem) 52vw, 100vw"
+                      />
+                    </div>
+                    <span class="t-meta mt-3 flex items-center justify-between gap-4 text-graphite">
+                      <span>
+                        {t.services.example} <span class="ml-2 text-ink">{s.example.data.title}</span>
+                      </span>
+                      <ArrowUpRight size={16} stroke-width={1.5} class="text-ink transition-transform duration-500 group-hover/ex:translate-x-1 group-hover/ex:-translate-y-1" />
+                    </span>
+                  </a>
+                )}
               </div>
-            </div>
-          </details>
-        </li>
-      ))
-    }
-  </ul>
+            </details>
+          </li>
+        ))
+      }
+    </ul>
 
-  <a
-    href="#inquiry-agency"
-    class="group mt-10 flex items-center justify-between gap-6 bg-paper-2 px-6 py-6 transition-colors hover:bg-ink hover:text-paper md:px-8"
-  >
-    <span class="t-lead">{t.services.agencyCta}</span>
-    <ArrowRight size={22} stroke-width={1.5} class="shrink-0 transition-transform duration-500 group-hover:translate-x-1" />
-  </a>
+    <a
+      href="#inquiry-agency"
+      class="group col-span-4 flex items-center justify-between gap-6 bg-paper-2 px-6 py-6 transition-colors hover:bg-ink hover:text-paper md:col-span-6 lg:hidden"
+    >
+      <span class="t-lead">{t.services.agencyCta}</span>
+      <ArrowRight size={22} stroke-width={1.5} class="shrink-0" />
+    </a>
+  </div>
 </section>

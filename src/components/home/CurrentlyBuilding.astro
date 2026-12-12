@@ -1,8 +1,7 @@
 ---
+/** "Currently building" list — a sub-block of the projects section. */
 import { ArrowUpRight } from '@lucide/astro';
-import SectionHeading from '@/components/ui/SectionHeading.astro';
 import StatusBadge from '@/components/ui/StatusBadge.astro';
-import GridLines from '@/components/ui/GridLines.astro';
 import { getBuilding, projectUrl } from '@/lib/projects';
 import { getLocale, useT } from '@/i18n';
 
@@ -20,40 +19,42 @@ const monthYear = (d: Date) => {
 
 {
   projects.length > 0 && (
-    <section id="building" class="relative scroll-mt-16 bg-ink text-paper" aria-labelledby="building-title">
-      <GridLines dark />
-      <div class="wrap relative pt-24 pb-28 md:pt-32 md:pb-40">
-        <SectionHeading id="building-title" index="05" label={t.building.label} title={t.building.title} dark />
-        <ul class="border-t border-paper/80">
-          {projects.map((p, i) => (
-            <li class="group border-b border-rule-dark" data-reveal style={`--reveal-i:${i}`}>
-              <a href={projectUrl(p)} class="grid-12 items-baseline gap-y-3 py-8 md:py-10">
-                <span class="t-h3 col-span-4 transition-colors group-hover:text-signal-soft md:col-span-3 lg:col-span-3">
-                  {p.data.title}
-                </span>
-                <span class="col-span-4 md:col-span-3 lg:col-span-5">
-                  <span class="t-meta mb-1.5 block text-mute">{t.building.focus}</span>
-                  <span class="text-[1.125rem]">{p.data.building!.focus}</span>
-                </span>
-                <span class="col-span-2 md:col-span-2 md:col-start-4 lg:col-span-2 lg:col-start-auto">
-                  {p.data.status && <StatusBadge status={p.data.status} />}
-                </span>
-                <span class="t-meta col-span-2 flex items-center justify-end gap-3 whitespace-nowrap text-mute md:col-span-1 lg:col-span-2">
-                  <span>
-                    <span class="max-sm:sr-only">{t.building.updated} </span>
-                    {monthYear(p.data.building!.updated)}
-                  </span>
-                  <ArrowUpRight
-                    size={18}
-                    stroke-width={1.5}
-                    class="shrink-0 text-paper transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
-                  />
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+    <div id="building" class="mt-24 scroll-mt-24 md:mt-32">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+        <h3 class="t-h3">{t.building.title}</h3>
+        <p class="t-meta text-signal-text">{t.building.label}</p>
       </div>
-    </section>
+      <ul class="mt-8 grid border-t border-ink sm:grid-cols-2 md:mt-10 lg:grid-cols-4">
+        {projects.map((p, i) => (
+          <li
+            class="border-b border-rule sm:odd:border-r lg:border-r lg:border-b-0 lg:last:border-r-0"
+            data-reveal
+            style={`--reveal-i:${i}`}
+          >
+            <a
+              href={projectUrl(p)}
+              class:list={['group flex h-full flex-col py-6 sm:pr-6 lg:min-h-56', i % 2 === 1 && 'sm:pl-6', i > 0 && 'lg:pl-6']}
+            >
+              <span class="t-meta flex items-center justify-between gap-3">
+                {p.data.status && <StatusBadge status={p.data.status} />}
+                <span class="whitespace-nowrap text-graphite">
+                  <span class="sr-only">{t.building.updated} </span>
+                  {monthYear(p.data.building!.updated)}
+                </span>
+              </span>
+              <span class="mt-6 flex items-start justify-between gap-3 text-[1.375rem] leading-tight font-semibold tracking-[-0.025em] transition-colors group-hover:text-signal-text lg:mt-auto">
+                {p.data.title}
+                <ArrowUpRight
+                  size={18}
+                  stroke-width={1.5}
+                  class="mt-1 shrink-0 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
+                />
+              </span>
+              <span class="mt-2 text-graphite lg:min-h-[4.65em]">{p.data.building!.focus}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

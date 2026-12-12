@@ -6,7 +6,7 @@ export const site = {
   name: 'Denis Nesterov',
   firstName: 'Denis',
   // Role, city, country and description are translated: see `site` in src/i18n/*.ts.
-  location: { countryCode: 'GE', timeZone: 'Asia/Tbilisi' },
+  location: { timeZone: 'Asia/Tbilisi' },
   url: 'https://denisnesterov.com',
   defaultOgImage: '/og/default.png',
   since: 2025, // first year shown in the copyright line

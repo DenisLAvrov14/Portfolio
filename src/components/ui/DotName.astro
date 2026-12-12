@@ -1,0 +1,267 @@
+---
+/**
+ * The name set in dots. Scattered points fly together when it scrolls into view,
+ * part around the pointer and spring back. The plain text underneath is the
+ * fallback (no JS, reduced motion) and the source of the glyph positions.
+ */
+interface Props {
+  text: string;
+  class?: string;
+}
+
+const { text, class: className = '' } = Astro.props;
+---
+
+<div class:list={['dot-name', className]} data-dot-name aria-hidden="true">
+  <p class="dot-name-text">{text}<span class="text-signal-soft">.</span></p>
+  <canvas class="dot-name-canvas"></canvas>
+</div>
+
+<style>
+  .dot-name {
+    position: relative;
+    container-type: inline-size;
+  }
+
+  /* "Denis Nesterov." is ~6.71em wide, so 14.6cqi always fits with a little air on the right. */
+  .dot-name-text {
+    font-size: 14.6cqi;
+    font-weight: 600;
+    line-height: 0.8;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .dot-name[data-ready] .dot-name-text {
+    visibility: hidden;
+  }
+
+  /* Room around the name for points in flight. */
+  .dot-name-canvas {
+    position: absolute;
+    left: -3.5rem;
+    top: -7rem;
+    width: calc(100% + 7rem);
+    height: calc(100% + 12rem);
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  interface Dot {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    /** Home position inside the glyph. */
+    hx: number;
+    hy: number;
+    /** Frames to wait before flying in. */
+    wait: number;
+    accent: boolean;
+  }
+
+  const STEP_MS = 1000 / 60;
+  const root = document.querySelector<HTMLElement>('[data-dot-name]');
+  const canvas = root?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root && canvas && ctx && !reduced) {
+    const text = root.querySelector<HTMLElement>('.dot-name-text')!;
+    const styles = getComputedStyle(root);
+    const PAPER = styles.getPropertyValue('--color-paper');
+    const ACCENT = styles.getPropertyValue('--color-signal-soft');
+
+    let dots: Dot[] = [];
+    let width = 0;
+    let height = 0;
+    let size = 0;
+    let reach = 0;
+    let builtWidth = 0;
+    let px = -1e4;
+    let py = -1e4;
+    let assembled = false;
+    let visible = false;
+    let raf = 0;
+    let last = 0;
+
+    const build = () => {
+      const box = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      width = box.width;
+      height = box.height;
+      builtWidth = width;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Draw the glyphs exactly where the browser laid them out, then sample on a grid.
+      const cs = getComputedStyle(text);
+      const fontSize = parseFloat(cs.fontSize);
+      const ss = 2;
+      const sheet = document.createElement('canvas');
+      sheet.width = Math.ceil(width * ss);
+      sheet.height = Math.ceil(height * ss);
+      const sc = sheet.getContext('2d', { willReadFrequently: true })!;
+      sc.scale(ss, ss);
+      sc.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const ascent = sc.measureText('H').fontBoundingBoxAscent;
+      const range = document.createRange();
+      const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const value = node.textContent ?? '';
+        for (let i = 0; i < value.length; i++) {
+          if (!value[i]!.trim()) continue;
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const r = range.getBoundingClientRect();
+          const x = r.left - box.left;
+          // Red marks the accent glyph; its box may overlap its neighbour's.
+          sc.fillStyle = node.parentElement === text ? '#000' : '#f00';
+          sc.fillText(value[i]!, x, r.top - box.top + ascent);
+        }
+      }
+
+      const gap = Math.max(1.5, fontSize / 36);
+      size = gap * 0.74;
+      reach = Math.max(36, fontSize * 0.55);
+      const { data } = sc.getImageData(0, 0, sheet.width, sheet.height);
+      dots = [];
+      for (let y = gap / 2; y < height; y += gap) {
+        for (let x = gap / 2; x < width; x += gap) {
+          const at = (Math.floor(y * ss) * sheet.width + Math.floor(x * ss)) * 4;
+          if (data[at + 3]! > 127) dots.push({ x, y, vx: 0, vy: 0, hx: x, hy: y, wait: 0, accent: data[at]! > 127 });
+        }
+      }
+    };
+
+    const scatter = () => {
+      for (const d of dots) {
+        d.x = Math.random() * width;
+        // Triangular spread: dense around the line of type, fading out towards the edges.
+        d.y = ((Math.random() + Math.random()) / 2) * height;
+        d.vx = d.vy = 0;
+        d.wait = (d.hx / width) * 34 + Math.random() * 14;
+      }
+      assembled = false;
+    };
+
+    /** Advances one 60 Hz step; returns true while anything still moves. */
+    const step = () => {
+      let moving = false;
+      for (const d of dots) {
+        if (d.wait > 0) {
+          d.wait--;
+          moving = true;
+          continue;
+        }
+        const dx = d.x - px;
+        const dy = d.y - py;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist < reach) {
+          const f = (1 - dist / reach) ** 2 * reach * 0.09;
+          d.vx += (dx / dist) * f;
+          d.vy += (dy / dist) * f;
+        }
+        d.vx = (d.vx + (d.hx - d.x) * 0.045) * 0.8;
+        d.vy = (d.vy + (d.hy - d.y) * 0.045) * 0.8;
+        d.x += d.vx;
+        d.y += d.vy;
+        if (Math.abs(d.vx) + Math.abs(d.vy) > 0.02 || Math.abs(d.hx - d.x) + Math.abs(d.hy - d.y) > 0.1) moving = true;
+      }
+      return moving;
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      const half = size / 2;
+      const far = reach * 0.07;
+      // Two passes: displaced points take the accent colour.
+      for (const pass of [false, true]) {
+        ctx.fillStyle = pass ? ACCENT : PAPER;
+        for (const d of dots) {
+          const hot = d.accent || Math.abs(d.x - d.hx) + Math.abs(d.y - d.hy) > far;
+          if (hot === pass) ctx.fillRect(d.x - half, d.y - half, size, size);
+        }
+      }
+    };
+
+    const loop = (now: number) => {
+      let moving = true;
+      let budget = Math.min(now - last, STEP_MS * 4);
+      while (budget >= STEP_MS * 0.9) {
+        moving = step();
+        budget -= STEP_MS;
+        last = now - Math.max(0, budget);
+      }
+      draw();
+      raf = visible && (moving || px > -1e3) ? requestAnimationFrame(loop) : 0;
+    };
+    const wake = () => {
+      if (raf || !visible) return;
+      last = performance.now() - STEP_MS;
+      raf = requestAnimationFrame(loop);
+    };
+
+    const start = async () => {
+      const cs = getComputedStyle(text);
+      await document.fonts.load(`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, text.textContent ?? '');
+      build();
+      scatter();
+      draw();
+      root.dataset.ready = '';
+
+      new IntersectionObserver(
+        ([entry]) => {
+          const ratio = entry?.intersectionRatio ?? 0;
+          if (ratio >= 0.6 && !assembled) {
+            assembled = true;
+            visible = true;
+            wake();
+          } else if (ratio === 0) {
+            visible = false;
+            cancelAnimationFrame(raf);
+            raf = 0;
+            // Scatter again so the next visit replays the assembly.
+            if (assembled) {
+              scatter();
+              draw();
+            }
+          }
+        },
+        { threshold: [0, 0.6] },
+      ).observe(text);
+
+      new ResizeObserver(() => {
+        if (Math.abs(canvas.clientWidth - builtWidth) < 1) return;
+        build();
+        if (!assembled) scatter();
+        draw();
+      }).observe(root);
+
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          if (!assembled) return;
+          const r = canvas.getBoundingClientRect();
+          const x = e.clientX - r.left;
+          const y = e.clientY - r.top;
+          const near = x > -reach && y > -reach && x < width + reach && y < height + reach;
+          px = near ? x : -1e4;
+          py = near ? y : -1e4;
+          if (near) wake();
+        },
+        { passive: true },
+      );
+      const release = () => {
+        px = py = -1e4;
+      };
+      document.documentElement.addEventListener('pointerleave', release);
+      window.addEventListener('pointercancel', release);
+      window.addEventListener('pointerup', (e) => e.pointerType !== 'mouse' && release());
+    };
+    void start();
+  }
+</script>

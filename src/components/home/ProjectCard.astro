@@ -20,7 +20,8 @@ const fixedAspect = {
   'secondary-wide': 'aspect-[4/5] md:aspect-[4/3]',
   'secondary-tall': 'aspect-[4/5]',
 }[size];
-const aspect = mediaAspect(project, fixedAspect);
+// The system diagram is drawn at 16:10 and is unreadable in a tall frame.
+const aspect = mediaAspect(project, project.data.visual === 'pipeline' ? 'aspect-[16/10]' : fixedAspect);
 const num = String(index + 1).padStart(2, '0');
 const locale = getLocale(Astro);
 const t = useT(locale);

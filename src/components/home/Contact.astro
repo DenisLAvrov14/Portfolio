@@ -24,11 +24,13 @@ const channels = [
   <GridLines dark />
   <div class="wrap relative pt-24 md:pt-32">
     <div class="t-meta flex items-baseline justify-between border-t border-rule-dark pt-4 text-mute">
-      <span><Scramble text="(06)" class="text-signal-soft" /><Scramble text={t.contact.label} class="ml-3" /></span>
+      <span><Scramble text="(05)" class="text-signal-soft" /><Scramble text={t.contact.label} class="ml-3" /></span>
     </div>
 
-    <h2 id="contact-title" class="t-display mt-10 max-w-[14ch] md:mt-14" data-reveal="words">
-      <SplitWords text={t.contact.title} />
+    <h2 id="contact-title" class="t-display mt-10 md:mt-14" data-reveal="words">
+      <span class="block max-w-[14ch]"><SplitWords text={t.contact.title} /></span>
+      {' '}
+      <span class="t-h2 mt-6 block text-signal-soft md:mt-8"><SplitWords text={t.contact.titleAlt} /></span>
     </h2>
     <p class="t-lead mt-8 max-w-[46ch] text-mute" data-reveal>{t.contact.lead}</p>
 

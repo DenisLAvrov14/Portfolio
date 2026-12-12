@@ -15,20 +15,16 @@ interface Line {
 
 interface Props {
   lines: Line[];
-  /** Full accessible text. Omit together with `decorative` for purely visual type. */
-  label?: string;
+  /** Full accessible text. */
+  label: string;
   as?: 'h1' | 'h2' | 'p';
   id?: string;
   /** Typography classes, applied to the text and its blueprint copy alike. */
   class?: string;
   /** Spacing / layout classes for the outer wrapper. */
   rootClass?: string;
-  tone?: 'light' | 'dark';
   /** Rise line by line on page load. */
   animate?: boolean;
-  decorative?: boolean;
-  /** Accent glyph appended to the last line (e.g. a full stop). */
-  suffix?: string;
   /** Keep every line on a single row from this breakpoint up. */
   nowrap?: boolean;
 }
@@ -40,26 +36,21 @@ const {
   id,
   class: typeClass = '',
   rootClass = '',
-  tone = 'light',
   animate = false,
-  decorative = false,
-  suffix,
   nowrap = true,
 } = Astro.props;
-const last = lines.length - 1;
 ---
 
 <div class={rootClass}>
-<div class:list={['lens-root relative', nowrap && 'lens-nowrap']} data-lens-root data-tone={tone}>
-  <Tag id={id} class={typeClass} aria-hidden={decorative ? 'true' : undefined}>
-    {!decorative && label && <span class="sr-only">{label}</span>}
+<div class:list={['lens-root relative', nowrap && 'lens-nowrap']} data-lens-root>
+  <Tag id={id} class={typeClass}>
+    <span class="sr-only">{label}</span>
     <span aria-hidden="true">
       {
         lines.map((l, i) => (
           <span class="lens-line">
             <span class:list={['block', animate && 'lens-rise', l.muted && 'lens-muted']} style={`--i:${i}`}>
               {l.text}
-              {i === last && suffix && <span class="lens-accent">{suffix}</span>}
             </span>
           </span>
         ))
@@ -70,11 +61,10 @@ const last = lines.length - 1;
   <div class="lens-layer" data-lens-layer aria-hidden="true">
     <div class:list={['lens-copy', typeClass]}>
       {
-        lines.map((l, i) => (
+        lines.map((l) => (
           <span class="lens-line">
             <span class="block">
               {l.text}
-              {i === last && suffix}
               <span class="lens-bl" />
             </span>
           </span>
@@ -102,13 +92,6 @@ const last = lines.length - 1;
     --guide: rgb(90 69 240 / 0.55);
   }
 
-  .lens-root[data-tone='dark'] {
-    --accent: var(--color-signal-soft);
-    --paper: var(--color-ink);
-    --grid: rgb(157 140 255 / 0.12);
-    --guide: rgb(157 140 255 / 0.6);
-  }
-
   .lens-line {
     display: block;
     overflow: hidden;
@@ -124,10 +107,6 @@ const last = lines.length - 1;
 
   .lens-muted {
     color: var(--color-graphite);
-  }
-
-  .lens-accent {
-    color: var(--accent);
   }
 
   /* --- blueprint layer ------------------------------------------------ */
@@ -238,10 +217,6 @@ const last = lines.length - 1;
     white-space: nowrap;
     opacity: 0;
     transition: opacity 0.3s;
-  }
-
-  [data-tone='dark'] .lens-readout {
-    color: var(--color-ink);
   }
 
   .lens-root[data-lens-active] .lens-readout {

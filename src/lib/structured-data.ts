@@ -12,7 +12,6 @@ export const personLd = (locale: Locale) => ({
   name: site.name,
   jobTitle: useT(locale).site.role,
   url: abs('/'),
-  address: { '@type': 'PostalAddress', addressLocality: useT(locale).site.city, addressCountry: site.location.countryCode },
   sameAs: profiles.map((p) => p.url),
   knowsAbout: ['Web application development', 'SaaS', 'E-commerce', 'Shopify', 'Automation', 'API integrations'],
 });

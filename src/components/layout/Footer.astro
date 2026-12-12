@@ -3,7 +3,7 @@ import { site } from '@/data/site';
 import { getNavigation } from '@/data/navigation';
 import { contacts, profiles } from '@/data/contacts';
 import { getLocale, localePath, locales, switchLocalePath, useT } from '@/i18n';
-import LensText from '@/components/ui/LensText.astro';
+import DotName from '@/components/ui/DotName.astro';
 
 const locale = getLocale(Astro);
 const t = useT(locale);
@@ -52,20 +52,12 @@ const years = year > site.since ? `${site.since}–${year}` : `${year}`;
       </div>
     </div>
 
-    <LensText
-      decorative
-      tone="dark"
-      rootClass="wordmark-box mt-20 md:mt-28"
-      class="wordmark font-semibold leading-[0.8] tracking-[-0.055em] whitespace-nowrap select-none"
-      lines={[{ text: site.name }]}
-      suffix="."
-    />
+    <DotName text={site.name} class="mt-20 md:mt-28" />
 
     <div class="t-meta mt-8 flex flex-col justify-between gap-2 text-mute md:flex-row">
       <p>© {years} {site.name}. {t.footer.rights}</p>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
         <a href={localePath(locale, '/privacy/')} class="link-underline hover:text-paper">{t.footer.privacy}</a>
-        <p>{t.site.city}, {t.site.country}</p>
         <nav aria-label={t.nav.language}>
           <ul class="flex gap-1">
             {
@@ -97,15 +89,3 @@ const years = year > site.since ? `${site.since}–${year}` : `${year}`;
     </div>
   </div>
 </footer>
-
-<style>
-  /* Size the name to its container, not the viewport: "Denis Nesterov." is
-     ~6.71em wide, so 14.6cqi always fits with a little air on the right. */
-  footer :global(.wordmark-box) {
-    container-type: inline-size;
-  }
-
-  footer :global(.wordmark) {
-    font-size: 14.6cqi;
-  }
-</style>
